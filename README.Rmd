@@ -118,7 +118,6 @@ The data supports, among others, four broad business topics, each with several s
 
 4. **Pricing**
   - Which products experienced major price changes?
-  - What happened to sales volumes after price changes?
   - Which products increased in price without losing much volume?
   - Which products became cheaper but sold considerably more?
   - Which brands/categories have the highest prices?
@@ -1251,9 +1250,17 @@ def pca_clust_plot(clust_fit, pca_fit):
   pc1 = scores[:, 0]
   pc2 = scores[:, 1]
   
+  cmap = plt.colormaps['viridis']
+  norm = mcolors.Normalize(vmin = 0, vmax = 2)
+  color_0 = cmap(norm(0))
+  color_1 = cmap(norm(1))
+  color_2 = cmap(norm(2))
+  
   fig, ax = plt.subplots(1, 1, figsize = (10, 6))
   ax.scatter(pc1, pc2, c = clust_fit['labels'], alpha = 0.2);
-  ax.scatter(centroids[:, 0], centroids[:, 1], c = 'red', marker = '*', s = 120);
+  ax.scatter(centroids[0, 0], centroids[0, 1], color = color_0, s = 240, edgecolors = 'white', linewidths = 2);
+  ax.scatter(centroids[1, 0], centroids[1, 1], color = color_1, s = 240, edgecolors = 'white', linewidths = 2);
+  ax.scatter(centroids[2, 0], centroids[2, 1], color = color_2, s = 240, edgecolors = 'white', linewidths = 2);
   ax.set_xlabel('Principal component 1');
   ax.set_ylabel('Principal component 2');
   ax.set_title('Customer segments');
@@ -1876,17 +1883,337 @@ x <- knitr::kable(sql_q18,
 x
 ```
 
-### What happened to sales volumes after price changes?
 
 ### Which products increased in price without losing much volume?
 
+`r start_code()`
+
+```{sql connection = con, output.var = "sql_q20", warning = FALSE, echo = TRUE, purl = sql_chunk_activator(export_type)}
+WITH join_tab_2025 AS (
+SELECT pr.product_id, pr.product_name, sa.sale_timestamp, si.units_sold
+FROM sales AS sa
+INNER JOIN sale_items AS si ON sa.sale_id = si.sale_id
+LEFT JOIN products_cleaned AS pr ON si.product_id = pr.product_id
+WHERE EXTRACT(YEAR FROM sa.sale_timestamp) >= 2024),
+price_changes AS (
+SELECT pr.product_id, 
+	LAG(pp.offered_price_eur, 1) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at ASC) AS previous_price,
+	pp.offered_price_eur AS new_price, pp.introduced_at,
+    CASE
+		WHEN LEAD(pp.introduced_at, 1) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at ASC) IS NULL THEN CAST('2025-12-31 23:59:59' AS DATETIME)
+        ELSE DATE_SUB(LEAD(pp.introduced_at, 1) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at ASC), INTERVAL 1 SECOND)
+	END AS end_at
+FROM products_cleaned AS pr
+INNER JOIN product_prices AS pp ON pr.product_id = pp.product_id),
+base_tab AS (
+SELECT jt.product_id, jt.product_name, jt.sale_timestamp, jt.units_sold,
+	pc.previous_price, pc.new_price, pc.introduced_at, pc.end_at
+FROM join_tab_2025 AS jt
+LEFT JOIN price_changes AS pc ON jt.product_id = pc.product_id AND (jt.sale_timestamp BETWEEN pc.introduced_at AND pc.end_at)
+WHERE (EXTRACT(YEAR FROM sale_timestamp) BETWEEN 2024 AND 2025) # AND pc.previous_price IS NOT NULL
+ORDER BY jt.product_id, jt.sale_timestamp),
+rank_tab AS (
+SELECT product_id, introduced_at, end_at, ROW_NUMBER() OVER (PARTITION BY product_id, introduced_at ORDER BY introduced_at DESC) AS ranking 
+FROM base_tab
+WHERE EXTRACT(YEAR FROM introduced_at) = 2025
+ORDER BY product_id, introduced_at, ROW_NUMBER() OVER (PARTITION BY product_id, introduced_at ORDER BY introduced_at DESC)),
+assign_tab AS (
+SELECT product_id, DATE_SUB(introduced_at, INTERVAL 28 DAY) AS left_bound, DATE_SUB(DATE_ADD(introduced_at, INTERVAL 28 DAY), INTERVAL 1 SECOND) AS right_bound,
+	CONCAT(product_id, '_', DATE_SUB(introduced_at, INTERVAL 28 DAY), '_', DATE_SUB(DATE_ADD(introduced_at, INTERVAL 28 DAY), INTERVAL 1 SECOND)) AS category
+FROM rank_tab
+WHERE ranking = 1),
+jtab AS (
+SELECT t1.product_id, t1.product_name, t1.sale_timestamp, t1.units_sold,
+	t1.previous_price, t1.new_price, t1.introduced_at, t1.end_at,
+    t2.category
+FROM base_tab AS t1
+LEFT JOIN assign_tab AS t2 ON t1.product_id = t2.product_id AND (t1.sale_timestamp BETWEEN t2.left_bound AND t2.right_bound)
+WHERE t2.category IS NOT NULL
+ORDER BY t1.product_id ASC, t1.sale_timestamp ASC),
+ba_tab AS (
+SELECT product_id, product_name, sale_timestamp, units_sold, previous_price, new_price, introduced_at,
+	end_at, category,
+    CASE
+		WHEN introduced_at < CAST(SUBSTRING(category, LOCATE('_', category) + 1, 19) AS DATETIME) THEN 'before'
+        ELSE 'after'
+	END AS before_after
+FROM jtab),
+sum_tab AS (
+SELECT product_id, product_name, SUM(units_sold) AS units_sold, introduced_at, previous_price, new_price, category, before_after
+FROM ba_tab
+GROUP BY category, before_after, product_id, introduced_at, previous_price, new_price),
+lagged_tab AS (
+SELECT product_id, product_name,
+	CASE
+		WHEN LAG(units_sold, 1) OVER(PARTITION BY category ORDER BY introduced_at ASC) IS NULL THEN 0
+        ELSE LAG(units_sold, 1) OVER(PARTITION BY category ORDER BY introduced_at ASC)
+	END AS units_sold_before,
+    units_sold AS units_sold_after, introduced_at, previous_price, new_price, category, before_after
+FROM sum_tab),
+result_tab AS (
+SELECT product_id, product_name, units_sold_before, units_sold_after,
+	units_sold_after - units_sold_before AS units_change_abs,
+  ROUND(100 * (units_sold_after - units_sold_before) / units_sold_before, 2) AS units_change_rel,
+  introduced_at, previous_price, new_price,
+  new_price - previous_price AS price_change_abs,
+  ROUND(100 * (new_price - previous_price) / previous_price, 2) AS price_change_rel
+FROM lagged_tab
+WHERE before_after = 'after'
+ORDER BY product_id ASC, introduced_at ASC)
+SELECT product_id, product_name, units_sold_before, units_sold_after,
+	CONCAT('+', FORMAT(units_change_abs, 0)) AS units_change_abs,
+    CONCAT('+', FORMAT(units_change_rel, 2), '%') AS units_change_rel,
+    introduced_at,
+    CONCAT('€', FORMAT(previous_price, 2)) AS previous_price, 
+    CONCAT('€', FORMAT(new_price, 2)) AS new_price,
+    CASE
+      WHEN price_change_abs >= 0 THEN CONCAT('+€', FORMAT(price_change_abs, 2))
+      WHEN price_change_abs < 0 THEN CONCAT('-€', FORMAT(ABS(price_change_abs), 2))
+    END AS price_change_abs,
+    CASE
+      WHEN price_change_rel >= 0 THEN CONCAT('+', FORMAT(price_change_rel, 2), '%')
+      WHEN price_change_rel < 0 THEN CONCAT('-', FORMAT(ABS(price_change_rel), 2), '%')
+    END AS price_change_rel
+FROM result_tab
+WHERE (units_change_abs >= 0) AND (price_change_abs > 0)
+LIMIT 15;
+```
+
+`r end_code()`
+
+```{r tab21, echo = FALSE}
+x <- knitr::kable(sql_q20,
+             col.names = c("Product ID", "Product name", "Units (before)", "Units (after)", "Unit change (abs.)", 'Unit change (rel.)', 'New price effective', 'Price old', 'Price new', 'Price change (abs.)', 'Price change (rel.)'), align = c("r", "l", "r", "r", "r", "r", "r", "r", "r", "r", "r"), caption = "Selected list of items with price increases but stable or increasing sales volumes.", format = "pipe")
+x
+```
+
 ### Which products became cheaper but sold considerably more?
+
+`r start_code()`
+
+```{sql connection = con, output.var = "sql_q21", warning = FALSE, echo = TRUE, purl = sql_chunk_activator(export_type)}
+WITH join_tab_2025 AS (
+SELECT pr.product_id, pr.product_name, sa.sale_timestamp, si.units_sold
+FROM sales AS sa
+INNER JOIN sale_items AS si ON sa.sale_id = si.sale_id
+LEFT JOIN products_cleaned AS pr ON si.product_id = pr.product_id
+WHERE EXTRACT(YEAR FROM sa.sale_timestamp) >= 2024),
+price_changes AS (
+SELECT pr.product_id, 
+	LAG(pp.offered_price_eur, 1) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at ASC) AS previous_price,
+	pp.offered_price_eur AS new_price, pp.introduced_at,
+    CASE
+		WHEN LEAD(pp.introduced_at, 1) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at ASC) IS NULL THEN CAST('2025-12-31 23:59:59' AS DATETIME)
+        ELSE DATE_SUB(LEAD(pp.introduced_at, 1) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at ASC), INTERVAL 1 SECOND)
+	END AS end_at
+FROM products_cleaned AS pr
+INNER JOIN product_prices AS pp ON pr.product_id = pp.product_id),
+base_tab AS (
+SELECT jt.product_id, jt.product_name, jt.sale_timestamp, jt.units_sold,
+	pc.previous_price, pc.new_price, pc.introduced_at, pc.end_at
+FROM join_tab_2025 AS jt
+LEFT JOIN price_changes AS pc ON jt.product_id = pc.product_id AND (jt.sale_timestamp BETWEEN pc.introduced_at AND pc.end_at)
+WHERE (EXTRACT(YEAR FROM sale_timestamp) BETWEEN 2024 AND 2025) # AND pc.previous_price IS NOT NULL
+ORDER BY jt.product_id, jt.sale_timestamp),
+rank_tab AS (
+SELECT product_id, introduced_at, end_at, ROW_NUMBER() OVER (PARTITION BY product_id, introduced_at ORDER BY introduced_at DESC) AS ranking 
+FROM base_tab
+WHERE EXTRACT(YEAR FROM introduced_at) = 2025
+ORDER BY product_id, introduced_at, ROW_NUMBER() OVER (PARTITION BY product_id, introduced_at ORDER BY introduced_at DESC)),
+assign_tab AS (
+SELECT product_id, DATE_SUB(introduced_at, INTERVAL 28 DAY) AS left_bound, DATE_SUB(DATE_ADD(introduced_at, INTERVAL 28 DAY), INTERVAL 1 SECOND) AS right_bound,
+	CONCAT(product_id, '_', DATE_SUB(introduced_at, INTERVAL 28 DAY), '_', DATE_SUB(DATE_ADD(introduced_at, INTERVAL 28 DAY), INTERVAL 1 SECOND)) AS category
+FROM rank_tab
+WHERE ranking = 1),
+jtab AS (
+SELECT t1.product_id, t1.product_name, t1.sale_timestamp, t1.units_sold,
+	t1.previous_price, t1.new_price, t1.introduced_at, t1.end_at,
+    t2.category
+FROM base_tab AS t1
+LEFT JOIN assign_tab AS t2 ON t1.product_id = t2.product_id AND (t1.sale_timestamp BETWEEN t2.left_bound AND t2.right_bound)
+WHERE t2.category IS NOT NULL
+ORDER BY t1.product_id ASC, t1.sale_timestamp ASC),
+ba_tab AS (
+SELECT product_id, product_name, sale_timestamp, units_sold, previous_price, new_price, introduced_at,
+	end_at, category,
+    CASE
+		WHEN introduced_at < CAST(SUBSTRING(category, LOCATE('_', category) + 1, 19) AS DATETIME) THEN 'before'
+        ELSE 'after'
+	END AS before_after
+FROM jtab),
+sum_tab AS (
+SELECT product_id, product_name, SUM(units_sold) AS units_sold, introduced_at, previous_price, new_price, category, before_after
+FROM ba_tab
+GROUP BY category, before_after, product_id, introduced_at, previous_price, new_price),
+lagged_tab AS (
+SELECT product_id, product_name,
+	CASE
+		WHEN LAG(units_sold, 1) OVER(PARTITION BY category ORDER BY introduced_at ASC) IS NULL THEN 0
+        ELSE LAG(units_sold, 1) OVER(PARTITION BY category ORDER BY introduced_at ASC)
+	END AS units_sold_before,
+    units_sold AS units_sold_after, introduced_at, previous_price, new_price, category, before_after
+FROM sum_tab),
+result_tab AS (
+SELECT product_id, product_name, units_sold_before, units_sold_after,
+	units_sold_after - units_sold_before AS units_change_abs,
+  ROUND(100 * (units_sold_after - units_sold_before) / units_sold_before, 2) AS units_change_rel,
+  introduced_at, previous_price, new_price,
+  new_price - previous_price AS price_change_abs,
+  ROUND(100 * (new_price - previous_price) / previous_price, 2) AS price_change_rel
+FROM lagged_tab
+WHERE before_after = 'after'
+ORDER BY product_id ASC, introduced_at ASC)
+SELECT product_id, product_name, units_sold_before, units_sold_after,
+	CONCAT('+', FORMAT(units_change_abs, 0)) AS units_change_abs,
+    CONCAT('+', FORMAT(units_change_rel, 2), '%') AS units_change_rel,
+    introduced_at,
+    CONCAT('€', FORMAT(previous_price, 2)) AS previous_price, 
+    CONCAT('€', FORMAT(new_price, 2)) AS new_price,
+    CASE
+      WHEN price_change_abs >= 0 THEN CONCAT('+€', FORMAT(price_change_abs, 2))
+      WHEN price_change_abs < 0 THEN CONCAT('-€', FORMAT(ABS(price_change_abs), 2))
+    END AS price_change_abs,
+    CASE
+      WHEN price_change_rel >= 0 THEN CONCAT('+', FORMAT(price_change_rel, 2), '%')
+      WHEN price_change_rel < 0 THEN CONCAT('-', FORMAT(ABS(price_change_rel), 2), '%')
+    END AS price_change_rel
+FROM result_tab
+WHERE units_change_abs >= 8 AND price_change_abs < 0;
+```
+
+`r end_code()`
+
+```{r tab22, echo = FALSE}
+x <- knitr::kable(sql_q21,
+             col.names = c("Product ID", "Product name", "Units (before)", "Units (after)", "Unit change (abs.)", 'Unit change (rel.)', 'New price effective', 'Price old', 'Price new', 'Price change (abs.)', 'Price change (rel.)'), align = c("r", "l", "r", "r", "r", "r", "r", "r", "r", "r", "r"), caption = "Selected list of items with price drops and considerable volume increase.", format = "pipe")
+x
+```
 
 ### Which brands/categories have the highest prices?
 
 
+`r start_code()`
+
+```{sql connection = con, output.var = "sql_q22", warning = FALSE, echo = TRUE, purl = sql_chunk_activator(export_type)}
+WITH base_tab AS (
+SELECT pr.product_id, pr.product_name, pr.brand, pr.category,
+	LAG(pp.offered_price_eur, 2) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at) AS price_lag2,
+    LAG(pp.offered_price_eur, 1) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at) AS price_lag1,
+    pp.offered_price_eur AS price_lag0,
+	LAG(pp.introduced_at, 2) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at) AS intro_lag2,
+    LAG(pp.introduced_at, 1) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at) AS intro_lag1,
+    pp.introduced_at AS intro_lag0,
+    pr.available_from,
+    CASE
+		WHEN pr.discontinued_at IS NULL THEN CAST('2025-12-31 23:59:59' AS DATETIME)
+        ELSE pr.discontinued_at
+	END AS discontinued_at
+FROM products_cleaned AS pr
+INNER JOIN product_prices AS pp ON pr.product_id = pp.product_id),
+rank_tab AS (
+SELECT product_id, product_name, brand, category, price_lag2, price_lag1, price_lag0,
+	intro_lag2, intro_lag1, intro_lag0, available_from, discontinued_at,
+    ROW_NUMBER() OVER (PARTITION BY product_id ORDER BY intro_lag0 DESC) AS ranking
+FROM base_tab),
+timediff_tab AS (
+SELECT product_id, product_name, brand, category, price_lag2, price_lag1, price_lag0,
+	intro_lag2, intro_lag1, intro_lag0, available_from, discontinued_at,
+    CASE
+		WHEN EXTRACT(YEAR FROM intro_lag1) = 2025 AND EXTRACT(YEAR FROM intro_lag2) = 2025 THEN TIMESTAMPDIFF(SECOND, intro_lag2, intro_lag1) / 86400
+        WHEN EXTRACT(YEAR FROM intro_lag1) = 2025 AND EXTRACT(YEAR FROM intro_lag2) < 2025 THEN TIMESTAMPDIFF(SECOND, CAST('2025-01-01 00:00:00' AS DATETIME), intro_lag1) / 86400
+        ELSE 0
+	END AS timediff_21,
+    CASE
+		WHEN EXTRACT(YEAR FROM intro_lag0) = 2025 AND EXTRACT(YEAR FROM intro_lag1) = 2025 THEN TIMESTAMPDIFF(SECOND, intro_lag1, intro_lag0) / 86400
+        WHEN EXTRACT(YEAR FROM intro_lag0) = 2025 AND EXTRACT(YEAR FROM intro_lag1) < 2025 THEN TIMESTAMPDIFF(SECOND, CAST('2025-01-01 00:00:00' AS DATETIME), intro_lag0) / 86400
+        ELSE 0
+	END AS timediff_10,    
+    CASE
+		WHEN EXTRACT(YEAR FROM discontinued_at) = 2025 AND EXTRACT(YEAR FROM intro_lag0) = 2025 THEN TIMESTAMPDIFF(SECOND, intro_lag0, discontinued_at) / 86400
+        WHEN EXTRACT(YEAR FROM discontinued_at) = 2025 AND EXTRACT(YEAR FROM intro_lag0) < 2025 THEN TIMESTAMPDIFF(SECOND, CAST('2025-01-01 00:00:00' AS DATETIME), discontinued_at) / 86400
+        ELSE 0
+	END AS timediff_0e
+FROM rank_tab
+WHERE ranking = 1 AND EXTRACT(YEAR FROM discontinued_at) = 2025),
+avg_price_tab AS (
+SELECT product_id, product_name, brand, category, (price_lag2 * timediff_21 + price_lag1 * timediff_10 + price_lag0 * timediff_0e) / (timediff_21 + timediff_10 + timediff_0e) AS average_price
+FROM timediff_tab),
+ord_tab AS (
+SELECT product_id, product_name, brand, category, average_price
+FROM avg_price_tab
+ORDER BY average_price DESC)
+SELECT brand, CONCAT('€', FORMAT(ROUND(AVG(average_price), 2), 2)) AS avg_brand_price
+FROM ord_tab
+GROUP BY brand
+ORDER BY AVG(average_price) DESC
+LIMIT 10;
+```
+
+```{sql connection = con, output.var = "sql_q23", warning = FALSE, echo = TRUE, purl = sql_chunk_activator(export_type)}
+WITH base_tab AS (
+SELECT pr.product_id, pr.product_name, pr.brand, pr.category,
+	LAG(pp.offered_price_eur, 2) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at) AS price_lag2,
+    LAG(pp.offered_price_eur, 1) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at) AS price_lag1,
+    pp.offered_price_eur AS price_lag0,
+	LAG(pp.introduced_at, 2) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at) AS intro_lag2,
+    LAG(pp.introduced_at, 1) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at) AS intro_lag1,
+    pp.introduced_at AS intro_lag0,
+    pr.available_from,
+    CASE
+		WHEN pr.discontinued_at IS NULL THEN CAST('2025-12-31 23:59:59' AS DATETIME)
+        ELSE pr.discontinued_at
+	END AS discontinued_at
+FROM products_cleaned AS pr
+INNER JOIN product_prices AS pp ON pr.product_id = pp.product_id),
+rank_tab AS (
+SELECT product_id, product_name, brand, category, price_lag2, price_lag1, price_lag0,
+	intro_lag2, intro_lag1, intro_lag0, available_from, discontinued_at,
+    ROW_NUMBER() OVER (PARTITION BY product_id ORDER BY intro_lag0 DESC) AS ranking
+FROM base_tab),
+timediff_tab AS (
+SELECT product_id, product_name, brand, category, price_lag2, price_lag1, price_lag0,
+	intro_lag2, intro_lag1, intro_lag0, available_from, discontinued_at,
+    CASE
+		WHEN EXTRACT(YEAR FROM intro_lag1) = 2025 AND EXTRACT(YEAR FROM intro_lag2) = 2025 THEN TIMESTAMPDIFF(SECOND, intro_lag2, intro_lag1) / 86400
+        WHEN EXTRACT(YEAR FROM intro_lag1) = 2025 AND EXTRACT(YEAR FROM intro_lag2) < 2025 THEN TIMESTAMPDIFF(SECOND, CAST('2025-01-01 00:00:00' AS DATETIME), intro_lag1) / 86400
+        ELSE 0
+	END AS timediff_21,
+    CASE
+		WHEN EXTRACT(YEAR FROM intro_lag0) = 2025 AND EXTRACT(YEAR FROM intro_lag1) = 2025 THEN TIMESTAMPDIFF(SECOND, intro_lag1, intro_lag0) / 86400
+        WHEN EXTRACT(YEAR FROM intro_lag0) = 2025 AND EXTRACT(YEAR FROM intro_lag1) < 2025 THEN TIMESTAMPDIFF(SECOND, CAST('2025-01-01 00:00:00' AS DATETIME), intro_lag0) / 86400
+        ELSE 0
+	END AS timediff_10,    
+    CASE
+		WHEN EXTRACT(YEAR FROM discontinued_at) = 2025 AND EXTRACT(YEAR FROM intro_lag0) = 2025 THEN TIMESTAMPDIFF(SECOND, intro_lag0, discontinued_at) / 86400
+        WHEN EXTRACT(YEAR FROM discontinued_at) = 2025 AND EXTRACT(YEAR FROM intro_lag0) < 2025 THEN TIMESTAMPDIFF(SECOND, CAST('2025-01-01 00:00:00' AS DATETIME), discontinued_at) / 86400
+        ELSE 0
+	END AS timediff_0e
+FROM rank_tab
+WHERE ranking = 1 AND EXTRACT(YEAR FROM discontinued_at) = 2025),
+avg_price_tab AS (
+SELECT product_id, product_name, brand, category, (price_lag2 * timediff_21 + price_lag1 * timediff_10 + price_lag0 * timediff_0e) / (timediff_21 + timediff_10 + timediff_0e) AS average_price
+FROM timediff_tab),
+ord_tab AS (
+SELECT product_id, product_name, brand, category, average_price
+FROM avg_price_tab
+ORDER BY average_price DESC)
+SELECT category, CONCAT('€', FORMAT(ROUND(AVG(average_price), 2), 2)) AS avg_brand_price
+FROM ord_tab
+GROUP BY category
+ORDER BY AVG(average_price) DESC;
+```
+
+`r end_code()`
 
 
+```{r tab23, echo = FALSE}
+x <- knitr::kable(sql_q22,
+             col.names = c('Brand', 'Average product price'), align = c("l", "r"), caption = "Top 10 brands with highest average product prices in 2025.", format = "pipe")
+x
+```
 
-
-
+```{r tab24, echo = FALSE}
+x <- knitr::kable(sql_q23,
+             col.names = c('Category', 'Average product price'), align = c("l", "r"), caption = "Average product prices by product category in 2025.", format = "pipe")
+x
+```

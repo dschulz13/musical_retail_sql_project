@@ -1,7 +1,7 @@
 Music Retailer Sales SQL Project
 ================
 Dominik Schulz,
-October 16, 2026
+October 17, 2026
 
 - [1 Executive summary](#1-executive-summary)
 - [2 Company & data information](#2-company--data-information)
@@ -94,7 +94,6 @@ presented questions as the analysis is developed.
 4.  **Pricing**
 
 - Which products experienced major price changes?
-- What happened to sales volumes after price changes?
 - Which products increased in price without losing much volume?
 - Which products became cheaper but sold considerably more?
 - Which brands/categories have the highest prices?
@@ -1306,7 +1305,7 @@ centroid_plot(clust_fit_bus, data_cust_bus_red)
 
 <div class="figure" style="text-align: center">
 
-<img src="README_files/figure-gfm/biplot-private-1.png" alt="Biplot of PCA applied to private customer data." width="960" />
+<img src="README_files/figure-gfm/biplot-private-3.png" alt="Biplot of PCA applied to private customer data." width="960" />
 <p class="caption">
 
 <span id="fig:biplot-private"></span>Figure 5.2: Biplot of PCA applied
@@ -1317,7 +1316,7 @@ to private customer data.
 
 <div class="figure" style="text-align: center">
 
-<img src="README_files/figure-gfm/biplot-business-3.png" alt="Biplot of PCA applied to business customer data." width="960" />
+<img src="README_files/figure-gfm/biplot-business-5.png" alt="Biplot of PCA applied to business customer data." width="960" />
 <p class="caption">
 
 <span id="fig:biplot-business"></span>Figure 5.3: Biplot of PCA applied
@@ -1350,7 +1349,7 @@ spending per order.
 
 <div class="figure" style="text-align: center">
 
-<img src="README_files/figure-gfm/fig-clust-private-5.png" alt="K-Means clusters for private customers projected onto the first two principal components." width="960" />
+<img src="README_files/figure-gfm/fig-clust-private-7.png" alt="K-Means clusters for private customers projected onto the first two principal components." width="960" />
 <p class="caption">
 
 <span id="fig:fig-clust-private"></span>Figure 5.4: K-Means clusters for
@@ -1361,7 +1360,7 @@ private customers projected onto the first two principal components.
 
 <div class="figure" style="text-align: center">
 
-<img src="README_files/figure-gfm/fig-clust-business-7.png" alt="K-Means clusters for business customers projected onto the first two principal components." width="960" />
+<img src="README_files/figure-gfm/fig-clust-business-9.png" alt="K-Means clusters for business customers projected onto the first two principal components." width="960" />
 <p class="caption">
 
 <span id="fig:fig-clust-business"></span>Figure 5.5: K-Means clusters
@@ -1395,7 +1394,7 @@ maximum value) in Figures
 
 <div class="figure" style="text-align: center">
 
-<img src="README_files/figure-gfm/fig-clust-private-detail-9.png" alt="Centroids of private customer clusters scaled between 0 and 1." width="960" />
+<img src="README_files/figure-gfm/fig-clust-private-detail-11.png" alt="Centroids of private customer clusters scaled between 0 and 1." width="960" />
 <p class="caption">
 
 <span id="fig:fig-clust-private-detail"></span>Figure 5.6: Centroids of
@@ -1406,7 +1405,7 @@ private customer clusters scaled between 0 and 1.
 
 <div class="figure" style="text-align: center">
 
-<img src="README_files/figure-gfm/fig-clust-business-detail-11.png" alt="Centroids of business customer clusters scaled between 0 and 1." width="960" />
+<img src="README_files/figure-gfm/fig-clust-business-detail-13.png" alt="Centroids of business customer clusters scaled between 0 and 1." width="960" />
 <p class="caption">
 
 <span id="fig:fig-clust-business-detail"></span>Figure 5.7: Centroids of
@@ -2289,10 +2288,389 @@ ORDER BY price_change DESC;
 <span id="tab:tab20"></span>Table 5.22: Products in 2025 with the
 strongest (positive and negative) relative price changes.
 
-### 5.4.2 What happened to sales volumes after price changes?
+### 5.4.2 Which products increased in price without losing much volume?
 
-### 5.4.3 Which products increased in price without losing much volume?
+<details>
 
-### 5.4.4 Which products became cheaper but sold considerably more?
+<summary>
+Show code
+</summary>
 
-### 5.4.5 Which brands/categories have the highest prices?
+``` sql
+WITH join_tab_2025 AS (
+SELECT pr.product_id, pr.product_name, sa.sale_timestamp, si.units_sold
+FROM sales AS sa
+INNER JOIN sale_items AS si ON sa.sale_id = si.sale_id
+LEFT JOIN products_cleaned AS pr ON si.product_id = pr.product_id
+WHERE EXTRACT(YEAR FROM sa.sale_timestamp) >= 2024),
+price_changes AS (
+SELECT pr.product_id, 
+    LAG(pp.offered_price_eur, 1) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at ASC) AS previous_price,
+    pp.offered_price_eur AS new_price, pp.introduced_at,
+    CASE
+        WHEN LEAD(pp.introduced_at, 1) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at ASC) IS NULL THEN CAST('2025-12-31 23:59:59' AS DATETIME)
+        ELSE DATE_SUB(LEAD(pp.introduced_at, 1) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at ASC), INTERVAL 1 SECOND)
+    END AS end_at
+FROM products_cleaned AS pr
+INNER JOIN product_prices AS pp ON pr.product_id = pp.product_id),
+base_tab AS (
+SELECT jt.product_id, jt.product_name, jt.sale_timestamp, jt.units_sold,
+    pc.previous_price, pc.new_price, pc.introduced_at, pc.end_at
+FROM join_tab_2025 AS jt
+LEFT JOIN price_changes AS pc ON jt.product_id = pc.product_id AND (jt.sale_timestamp BETWEEN pc.introduced_at AND pc.end_at)
+WHERE (EXTRACT(YEAR FROM sale_timestamp) BETWEEN 2024 AND 2025) # AND pc.previous_price IS NOT NULL
+ORDER BY jt.product_id, jt.sale_timestamp),
+rank_tab AS (
+SELECT product_id, introduced_at, end_at, ROW_NUMBER() OVER (PARTITION BY product_id, introduced_at ORDER BY introduced_at DESC) AS ranking 
+FROM base_tab
+WHERE EXTRACT(YEAR FROM introduced_at) = 2025
+ORDER BY product_id, introduced_at, ROW_NUMBER() OVER (PARTITION BY product_id, introduced_at ORDER BY introduced_at DESC)),
+assign_tab AS (
+SELECT product_id, DATE_SUB(introduced_at, INTERVAL 28 DAY) AS left_bound, DATE_SUB(DATE_ADD(introduced_at, INTERVAL 28 DAY), INTERVAL 1 SECOND) AS right_bound,
+    CONCAT(product_id, '_', DATE_SUB(introduced_at, INTERVAL 28 DAY), '_', DATE_SUB(DATE_ADD(introduced_at, INTERVAL 28 DAY), INTERVAL 1 SECOND)) AS category
+FROM rank_tab
+WHERE ranking = 1),
+jtab AS (
+SELECT t1.product_id, t1.product_name, t1.sale_timestamp, t1.units_sold,
+    t1.previous_price, t1.new_price, t1.introduced_at, t1.end_at,
+    t2.category
+FROM base_tab AS t1
+LEFT JOIN assign_tab AS t2 ON t1.product_id = t2.product_id AND (t1.sale_timestamp BETWEEN t2.left_bound AND t2.right_bound)
+WHERE t2.category IS NOT NULL
+ORDER BY t1.product_id ASC, t1.sale_timestamp ASC),
+ba_tab AS (
+SELECT product_id, product_name, sale_timestamp, units_sold, previous_price, new_price, introduced_at,
+    end_at, category,
+    CASE
+        WHEN introduced_at < CAST(SUBSTRING(category, LOCATE('_', category) + 1, 19) AS DATETIME) THEN 'before'
+        ELSE 'after'
+    END AS before_after
+FROM jtab),
+sum_tab AS (
+SELECT product_id, product_name, SUM(units_sold) AS units_sold, introduced_at, previous_price, new_price, category, before_after
+FROM ba_tab
+GROUP BY category, before_after, product_id, introduced_at, previous_price, new_price),
+lagged_tab AS (
+SELECT product_id, product_name,
+    CASE
+        WHEN LAG(units_sold, 1) OVER(PARTITION BY category ORDER BY introduced_at ASC) IS NULL THEN 0
+        ELSE LAG(units_sold, 1) OVER(PARTITION BY category ORDER BY introduced_at ASC)
+    END AS units_sold_before,
+    units_sold AS units_sold_after, introduced_at, previous_price, new_price, category, before_after
+FROM sum_tab),
+result_tab AS (
+SELECT product_id, product_name, units_sold_before, units_sold_after,
+    units_sold_after - units_sold_before AS units_change_abs,
+  ROUND(100 * (units_sold_after - units_sold_before) / units_sold_before, 2) AS units_change_rel,
+  introduced_at, previous_price, new_price,
+  new_price - previous_price AS price_change_abs,
+  ROUND(100 * (new_price - previous_price) / previous_price, 2) AS price_change_rel
+FROM lagged_tab
+WHERE before_after = 'after'
+ORDER BY product_id ASC, introduced_at ASC)
+SELECT product_id, product_name, units_sold_before, units_sold_after,
+    CONCAT('+', FORMAT(units_change_abs, 0)) AS units_change_abs,
+    CONCAT('+', FORMAT(units_change_rel, 2), '%') AS units_change_rel,
+    introduced_at,
+    CONCAT('€', FORMAT(previous_price, 2)) AS previous_price, 
+    CONCAT('€', FORMAT(new_price, 2)) AS new_price,
+    CASE
+      WHEN price_change_abs >= 0 THEN CONCAT('+€', FORMAT(price_change_abs, 2))
+      WHEN price_change_abs < 0 THEN CONCAT('-€', FORMAT(ABS(price_change_abs), 2))
+    END AS price_change_abs,
+    CASE
+      WHEN price_change_rel >= 0 THEN CONCAT('+', FORMAT(price_change_rel, 2), '%')
+      WHEN price_change_rel < 0 THEN CONCAT('-', FORMAT(ABS(price_change_rel), 2), '%')
+    END AS price_change_rel
+FROM result_tab
+WHERE (units_change_abs >= 0) AND (price_change_abs > 0)
+LIMIT 15;
+```
+
+</details>
+
+| Product ID | Product name | Units (before) | Units (after) | Unit change (abs.) | Unit change (rel.) | New price effective | Price old | Price new | Price change (abs.) | Price change (rel.) |
+|---:|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | Westwerk Classical Guitar Deluxe 951 Silver | 3 | 5 | +2 | +66.67% | 2025-05-01 00:00:00 | €105.98 | €110.01 | +€4.03 | +3.80% |
+| 3 | Westwerk Classical Guitar Classic 989 Vintage White | 2 | 4 | +2 | +100.00% | 2025-11-01 00:00:00 | €193.94 | €200.09 | +€6.15 | +3.17% |
+| 4 | Holz & Draht Banjo Studio 506 Blue | 3 | 3 | +0 | +0.00% | 2025-11-01 00:00:00 | €53.66 | €57.90 | +€4.24 | +7.90% |
+| 11 | Pick & Plug Stand Deluxe 357 Blue | 4 | 6 | +2 | +50.00% | 2025-11-01 00:00:00 | €2,517.44 | €2,759.03 | +€241.59 | +9.60% |
+| 17 | Venue Audio Mixer Select 198 Navy | 2 | 3 | +1 | +50.00% | 2025-02-01 00:00:00 | €73.40 | €75.37 | +€1.97 | +2.68% |
+| 23 | StompLab Acoustic Drum Kit Advanced 902 Maple | 2 | 4 | +2 | +100.00% | 2025-05-01 00:00:00 | €1,809.36 | €1,884.37 | +€75.01 | +4.15% |
+| 24 | Elbe Piano Digital Piano Advanced 648 Navy | 3 | 7 | +4 | +133.33% | 2025-04-01 00:00:00 | €620.31 | €659.77 | +€39.46 | +6.36% |
+| 28 | Hanse Keys Synthesizer Essential 803 Walnut | 5 | 5 | +0 | +0.00% | 2025-04-01 00:00:00 | €4,786.39 | €5,206.49 | +€420.10 | +8.78% |
+| 31 | Orbis Winds Trombone Urban 119 Green | 0 | 4 | +4 | NA | 2025-02-01 00:00:00 | €47.39 | €49.55 | +€2.16 | +4.56% |
+| 54 | Saitenwerk Cello Deluxe 631 Transparent | 2 | 6 | +4 | +200.00% | 2025-11-01 00:00:00 | €711.21 | €774.95 | +€63.74 | +8.96% |
+| 56 | StageBeam DJ Mixer Vintage 260 Green | 6 | 7 | +1 | +16.67% | 2025-02-01 00:00:00 | €512.31 | €515.57 | +€3.26 | +0.64% |
+| 59 | Elbe Piano Stage Piano Essential 790 Cherry | 8 | 10 | +2 | +25.00% | 2025-08-01 00:00:00 | €34.48 | €34.78 | +€0.30 | +0.87% |
+| 65 | Eichenberg Electric Guitar Prime 997 Silver | 2 | 3 | +1 | +50.00% | 2025-03-01 00:00:00 | €305.21 | €325.35 | +€20.14 | +6.60% |
+| 67 | GigGear Picks Mk II 311 Green | 4 | 4 | +0 | +0.00% | 2025-03-01 00:00:00 | €2,165.11 | €2,268.83 | +€103.72 | +4.79% |
+| 70 | Bogen Drum Snare Drum Prime 727 Navy | 0 | 2 | +2 | NA | 2025-02-01 00:00:00 | €56.52 | €58.02 | +€1.50 | +2.65% |
+
+<span id="tab:tab21"></span>Table 5.23: Selected list of items with
+price increases but stable or increasing sales volumes.
+
+### 5.4.3 Which products became cheaper but sold considerably more?
+
+<details>
+
+<summary>
+Show code
+</summary>
+
+``` sql
+WITH join_tab_2025 AS (
+SELECT pr.product_id, pr.product_name, sa.sale_timestamp, si.units_sold
+FROM sales AS sa
+INNER JOIN sale_items AS si ON sa.sale_id = si.sale_id
+LEFT JOIN products_cleaned AS pr ON si.product_id = pr.product_id
+WHERE EXTRACT(YEAR FROM sa.sale_timestamp) >= 2024),
+price_changes AS (
+SELECT pr.product_id, 
+    LAG(pp.offered_price_eur, 1) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at ASC) AS previous_price,
+    pp.offered_price_eur AS new_price, pp.introduced_at,
+    CASE
+        WHEN LEAD(pp.introduced_at, 1) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at ASC) IS NULL THEN CAST('2025-12-31 23:59:59' AS DATETIME)
+        ELSE DATE_SUB(LEAD(pp.introduced_at, 1) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at ASC), INTERVAL 1 SECOND)
+    END AS end_at
+FROM products_cleaned AS pr
+INNER JOIN product_prices AS pp ON pr.product_id = pp.product_id),
+base_tab AS (
+SELECT jt.product_id, jt.product_name, jt.sale_timestamp, jt.units_sold,
+    pc.previous_price, pc.new_price, pc.introduced_at, pc.end_at
+FROM join_tab_2025 AS jt
+LEFT JOIN price_changes AS pc ON jt.product_id = pc.product_id AND (jt.sale_timestamp BETWEEN pc.introduced_at AND pc.end_at)
+WHERE (EXTRACT(YEAR FROM sale_timestamp) BETWEEN 2024 AND 2025) # AND pc.previous_price IS NOT NULL
+ORDER BY jt.product_id, jt.sale_timestamp),
+rank_tab AS (
+SELECT product_id, introduced_at, end_at, ROW_NUMBER() OVER (PARTITION BY product_id, introduced_at ORDER BY introduced_at DESC) AS ranking 
+FROM base_tab
+WHERE EXTRACT(YEAR FROM introduced_at) = 2025
+ORDER BY product_id, introduced_at, ROW_NUMBER() OVER (PARTITION BY product_id, introduced_at ORDER BY introduced_at DESC)),
+assign_tab AS (
+SELECT product_id, DATE_SUB(introduced_at, INTERVAL 28 DAY) AS left_bound, DATE_SUB(DATE_ADD(introduced_at, INTERVAL 28 DAY), INTERVAL 1 SECOND) AS right_bound,
+    CONCAT(product_id, '_', DATE_SUB(introduced_at, INTERVAL 28 DAY), '_', DATE_SUB(DATE_ADD(introduced_at, INTERVAL 28 DAY), INTERVAL 1 SECOND)) AS category
+FROM rank_tab
+WHERE ranking = 1),
+jtab AS (
+SELECT t1.product_id, t1.product_name, t1.sale_timestamp, t1.units_sold,
+    t1.previous_price, t1.new_price, t1.introduced_at, t1.end_at,
+    t2.category
+FROM base_tab AS t1
+LEFT JOIN assign_tab AS t2 ON t1.product_id = t2.product_id AND (t1.sale_timestamp BETWEEN t2.left_bound AND t2.right_bound)
+WHERE t2.category IS NOT NULL
+ORDER BY t1.product_id ASC, t1.sale_timestamp ASC),
+ba_tab AS (
+SELECT product_id, product_name, sale_timestamp, units_sold, previous_price, new_price, introduced_at,
+    end_at, category,
+    CASE
+        WHEN introduced_at < CAST(SUBSTRING(category, LOCATE('_', category) + 1, 19) AS DATETIME) THEN 'before'
+        ELSE 'after'
+    END AS before_after
+FROM jtab),
+sum_tab AS (
+SELECT product_id, product_name, SUM(units_sold) AS units_sold, introduced_at, previous_price, new_price, category, before_after
+FROM ba_tab
+GROUP BY category, before_after, product_id, introduced_at, previous_price, new_price),
+lagged_tab AS (
+SELECT product_id, product_name,
+    CASE
+        WHEN LAG(units_sold, 1) OVER(PARTITION BY category ORDER BY introduced_at ASC) IS NULL THEN 0
+        ELSE LAG(units_sold, 1) OVER(PARTITION BY category ORDER BY introduced_at ASC)
+    END AS units_sold_before,
+    units_sold AS units_sold_after, introduced_at, previous_price, new_price, category, before_after
+FROM sum_tab),
+result_tab AS (
+SELECT product_id, product_name, units_sold_before, units_sold_after,
+    units_sold_after - units_sold_before AS units_change_abs,
+  ROUND(100 * (units_sold_after - units_sold_before) / units_sold_before, 2) AS units_change_rel,
+  introduced_at, previous_price, new_price,
+  new_price - previous_price AS price_change_abs,
+  ROUND(100 * (new_price - previous_price) / previous_price, 2) AS price_change_rel
+FROM lagged_tab
+WHERE before_after = 'after'
+ORDER BY product_id ASC, introduced_at ASC)
+SELECT product_id, product_name, units_sold_before, units_sold_after,
+    CONCAT('+', FORMAT(units_change_abs, 0)) AS units_change_abs,
+    CONCAT('+', FORMAT(units_change_rel, 2), '%') AS units_change_rel,
+    introduced_at,
+    CONCAT('€', FORMAT(previous_price, 2)) AS previous_price, 
+    CONCAT('€', FORMAT(new_price, 2)) AS new_price,
+    CASE
+      WHEN price_change_abs >= 0 THEN CONCAT('+€', FORMAT(price_change_abs, 2))
+      WHEN price_change_abs < 0 THEN CONCAT('-€', FORMAT(ABS(price_change_abs), 2))
+    END AS price_change_abs,
+    CASE
+      WHEN price_change_rel >= 0 THEN CONCAT('+', FORMAT(price_change_rel, 2), '%')
+      WHEN price_change_rel < 0 THEN CONCAT('-', FORMAT(ABS(price_change_rel), 2), '%')
+    END AS price_change_rel
+FROM result_tab
+WHERE units_change_abs >= 8 AND price_change_abs < 0;
+```
+
+</details>
+
+| Product ID | Product name | Units (before) | Units (after) | Unit change (abs.) | Unit change (rel.) | New price effective | Price old | Price new | Price change (abs.) | Price change (rel.) |
+|---:|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 257 | Bogen Drum Percussion Essential 735 White | 0 | 10 | +10 | NA | 2025-06-01 00:00:00 | €30.15 | €29.93 | -€0.22 | -0.73% |
+| 899 | Silverline Electric Guitar Mk II 401 Cherry | 5 | 13 | +8 | +160.00% | 2025-11-01 00:00:00 | €5,853.89 | €5,738.88 | -€115.01 | -1.96% |
+| 1327 | Studiohaus Audio Interface Studio 705 Transparent | 0 | 8 | +8 | NA | 2025-10-01 00:00:00 | €79.76 | €79.16 | -€0.60 | -0.75% |
+| 2979 | GigGear Stand Select 755 Black | 3 | 15 | +12 | +400.00% | 2025-10-01 00:00:00 | €1,774.03 | €1,738.11 | -€35.92 | -2.02% |
+| 2990 | Elbe Piano Stage Piano Pro 61 White | 2 | 10 | +8 | +400.00% | 2025-11-01 00:00:00 | €680.73 | €647.56 | -€33.17 | -4.87% |
+| 3280 | Rhythm Forge Electronic Drum Kit Urban 422 Sunburst | 0 | 8 | +8 | NA | 2025-08-01 00:00:00 | €226.87 | €226.04 | -€0.83 | -0.37% |
+| 3326 | Elbe Piano MIDI Keyboard Studio 802 Maple | 4 | 13 | +9 | +225.00% | 2025-11-01 00:00:00 | €257.66 | €253.62 | -€4.04 | -1.57% |
+| 3377 | GigGear Stand Studio 153 Vintage White | 2 | 10 | +8 | +400.00% | 2025-10-01 00:00:00 | €483.84 | €476.41 | -€7.43 | -1.54% |
+| 3555 | StompLab Snare Drum Stage 904 Red | 3 | 12 | +9 | +300.00% | 2025-11-01 00:00:00 | €143.71 | €136.62 | -€7.09 | -4.93% |
+
+<span id="tab:tab22"></span>Table 5.24: Selected list of items with
+price drops and considerable volume increase.
+
+### 5.4.4 Which brands/categories have the highest prices?
+
+<details>
+
+<summary>
+Show code
+</summary>
+
+``` sql
+WITH base_tab AS (
+SELECT pr.product_id, pr.product_name, pr.brand, pr.category,
+    LAG(pp.offered_price_eur, 2) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at) AS price_lag2,
+    LAG(pp.offered_price_eur, 1) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at) AS price_lag1,
+    pp.offered_price_eur AS price_lag0,
+    LAG(pp.introduced_at, 2) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at) AS intro_lag2,
+    LAG(pp.introduced_at, 1) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at) AS intro_lag1,
+    pp.introduced_at AS intro_lag0,
+    pr.available_from,
+    CASE
+        WHEN pr.discontinued_at IS NULL THEN CAST('2025-12-31 23:59:59' AS DATETIME)
+        ELSE pr.discontinued_at
+    END AS discontinued_at
+FROM products_cleaned AS pr
+INNER JOIN product_prices AS pp ON pr.product_id = pp.product_id),
+rank_tab AS (
+SELECT product_id, product_name, brand, category, price_lag2, price_lag1, price_lag0,
+    intro_lag2, intro_lag1, intro_lag0, available_from, discontinued_at,
+    ROW_NUMBER() OVER (PARTITION BY product_id ORDER BY intro_lag0 DESC) AS ranking
+FROM base_tab),
+timediff_tab AS (
+SELECT product_id, product_name, brand, category, price_lag2, price_lag1, price_lag0,
+    intro_lag2, intro_lag1, intro_lag0, available_from, discontinued_at,
+    CASE
+        WHEN EXTRACT(YEAR FROM intro_lag1) = 2025 AND EXTRACT(YEAR FROM intro_lag2) = 2025 THEN TIMESTAMPDIFF(SECOND, intro_lag2, intro_lag1) / 86400
+        WHEN EXTRACT(YEAR FROM intro_lag1) = 2025 AND EXTRACT(YEAR FROM intro_lag2) < 2025 THEN TIMESTAMPDIFF(SECOND, CAST('2025-01-01 00:00:00' AS DATETIME), intro_lag1) / 86400
+        ELSE 0
+    END AS timediff_21,
+    CASE
+        WHEN EXTRACT(YEAR FROM intro_lag0) = 2025 AND EXTRACT(YEAR FROM intro_lag1) = 2025 THEN TIMESTAMPDIFF(SECOND, intro_lag1, intro_lag0) / 86400
+        WHEN EXTRACT(YEAR FROM intro_lag0) = 2025 AND EXTRACT(YEAR FROM intro_lag1) < 2025 THEN TIMESTAMPDIFF(SECOND, CAST('2025-01-01 00:00:00' AS DATETIME), intro_lag0) / 86400
+        ELSE 0
+    END AS timediff_10,    
+    CASE
+        WHEN EXTRACT(YEAR FROM discontinued_at) = 2025 AND EXTRACT(YEAR FROM intro_lag0) = 2025 THEN TIMESTAMPDIFF(SECOND, intro_lag0, discontinued_at) / 86400
+        WHEN EXTRACT(YEAR FROM discontinued_at) = 2025 AND EXTRACT(YEAR FROM intro_lag0) < 2025 THEN TIMESTAMPDIFF(SECOND, CAST('2025-01-01 00:00:00' AS DATETIME), discontinued_at) / 86400
+        ELSE 0
+    END AS timediff_0e
+FROM rank_tab
+WHERE ranking = 1 AND EXTRACT(YEAR FROM discontinued_at) = 2025),
+avg_price_tab AS (
+SELECT product_id, product_name, brand, category, (price_lag2 * timediff_21 + price_lag1 * timediff_10 + price_lag0 * timediff_0e) / (timediff_21 + timediff_10 + timediff_0e) AS average_price
+FROM timediff_tab),
+ord_tab AS (
+SELECT product_id, product_name, brand, category, average_price
+FROM avg_price_tab
+ORDER BY average_price DESC)
+SELECT brand, CONCAT('€', FORMAT(ROUND(AVG(average_price), 2), 2)) AS avg_brand_price
+FROM ord_tab
+GROUP BY brand
+ORDER BY AVG(average_price) DESC
+LIMIT 10;
+```
+
+``` sql
+WITH base_tab AS (
+SELECT pr.product_id, pr.product_name, pr.brand, pr.category,
+    LAG(pp.offered_price_eur, 2) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at) AS price_lag2,
+    LAG(pp.offered_price_eur, 1) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at) AS price_lag1,
+    pp.offered_price_eur AS price_lag0,
+    LAG(pp.introduced_at, 2) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at) AS intro_lag2,
+    LAG(pp.introduced_at, 1) OVER (PARTITION BY pr.product_id ORDER BY pp.introduced_at) AS intro_lag1,
+    pp.introduced_at AS intro_lag0,
+    pr.available_from,
+    CASE
+        WHEN pr.discontinued_at IS NULL THEN CAST('2025-12-31 23:59:59' AS DATETIME)
+        ELSE pr.discontinued_at
+    END AS discontinued_at
+FROM products_cleaned AS pr
+INNER JOIN product_prices AS pp ON pr.product_id = pp.product_id),
+rank_tab AS (
+SELECT product_id, product_name, brand, category, price_lag2, price_lag1, price_lag0,
+    intro_lag2, intro_lag1, intro_lag0, available_from, discontinued_at,
+    ROW_NUMBER() OVER (PARTITION BY product_id ORDER BY intro_lag0 DESC) AS ranking
+FROM base_tab),
+timediff_tab AS (
+SELECT product_id, product_name, brand, category, price_lag2, price_lag1, price_lag0,
+    intro_lag2, intro_lag1, intro_lag0, available_from, discontinued_at,
+    CASE
+        WHEN EXTRACT(YEAR FROM intro_lag1) = 2025 AND EXTRACT(YEAR FROM intro_lag2) = 2025 THEN TIMESTAMPDIFF(SECOND, intro_lag2, intro_lag1) / 86400
+        WHEN EXTRACT(YEAR FROM intro_lag1) = 2025 AND EXTRACT(YEAR FROM intro_lag2) < 2025 THEN TIMESTAMPDIFF(SECOND, CAST('2025-01-01 00:00:00' AS DATETIME), intro_lag1) / 86400
+        ELSE 0
+    END AS timediff_21,
+    CASE
+        WHEN EXTRACT(YEAR FROM intro_lag0) = 2025 AND EXTRACT(YEAR FROM intro_lag1) = 2025 THEN TIMESTAMPDIFF(SECOND, intro_lag1, intro_lag0) / 86400
+        WHEN EXTRACT(YEAR FROM intro_lag0) = 2025 AND EXTRACT(YEAR FROM intro_lag1) < 2025 THEN TIMESTAMPDIFF(SECOND, CAST('2025-01-01 00:00:00' AS DATETIME), intro_lag0) / 86400
+        ELSE 0
+    END AS timediff_10,    
+    CASE
+        WHEN EXTRACT(YEAR FROM discontinued_at) = 2025 AND EXTRACT(YEAR FROM intro_lag0) = 2025 THEN TIMESTAMPDIFF(SECOND, intro_lag0, discontinued_at) / 86400
+        WHEN EXTRACT(YEAR FROM discontinued_at) = 2025 AND EXTRACT(YEAR FROM intro_lag0) < 2025 THEN TIMESTAMPDIFF(SECOND, CAST('2025-01-01 00:00:00' AS DATETIME), discontinued_at) / 86400
+        ELSE 0
+    END AS timediff_0e
+FROM rank_tab
+WHERE ranking = 1 AND EXTRACT(YEAR FROM discontinued_at) = 2025),
+avg_price_tab AS (
+SELECT product_id, product_name, brand, category, (price_lag2 * timediff_21 + price_lag1 * timediff_10 + price_lag0 * timediff_0e) / (timediff_21 + timediff_10 + timediff_0e) AS average_price
+FROM timediff_tab),
+ord_tab AS (
+SELECT product_id, product_name, brand, category, average_price
+FROM avg_price_tab
+ORDER BY average_price DESC)
+SELECT category, CONCAT('€', FORMAT(ROUND(AVG(average_price), 2), 2)) AS avg_brand_price
+FROM ord_tab
+GROUP BY category
+ORDER BY AVG(average_price) DESC;
+```
+
+</details>
+
+| Brand        | Average product price |
+|:-------------|----------------------:|
+| Silverline   |             €2,281.66 |
+| Windwerk     |             €2,215.59 |
+| Westwerk     |             €2,134.28 |
+| WanderTone   |             €1,828.27 |
+| Altona       |             €1,751.69 |
+| Atemklang    |             €1,714.06 |
+| RheinSound   |             €1,622.26 |
+| Bergklang    |             €1,556.72 |
+| Blech & Holz |             €1,533.30 |
+| Klarwerk     |             €1,516.16 |
+
+<span id="tab:tab23"></span>Table 5.25: Top 10 brands with highest
+average product prices in 2025.
+
+| Category           | Average product price |
+|:-------------------|----------------------:|
+| Guitars & Basses   |             €1,647.75 |
+| Brass & Woodwinds  |             €1,475.51 |
+| Keyboards & Pianos |             €1,389.40 |
+| DJ & Lighting      |             €1,053.80 |
+| Studio & Recording |               €995.34 |
+| Strings & Folk     |               €930.33 |
+| Drums & Percussion |               €928.77 |
+| PA & Live Sound    |               €917.14 |
+| Accessories        |               €887.92 |
+
+<span id="tab:tab24"></span>Table 5.26: Average product prices by
+product category in 2025.
