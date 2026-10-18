@@ -67,12 +67,191 @@ end_code <- function() {
 ```
 
 
-**Note:** This entire project is currently a work in progress and not yet finished. It will be updated regularly.
-
 # Executive summary
 
+1. **Sales are growing, with a clear fourth-quarter peak.** Net sales after subtracting shipping fees increased in 2025 compared with 2024, and every month recorded year-over-year growth. October through December contributed approximately **31.2%** of 2025 net sales, while growth slowed in January and February. The company should prepare inventory, fulfilment capacity, and marketing campaigns ahead of the fourth-quarter peak. For January and February, use targeted promotions and timely replenishment to support demand without relying on blanket discounts.
 
-1. Revenue has grown, but customers are placing fewer orders per active customer over time. The 2024–2025 decomposition below identifies higher order volume as the largest arithmetic contributor to the increase in gross order value. Customer acquisition remains important, but acquisition should be complemented by retention and reactivation efforts. Targeted offers or a loyalty scheme could be tested with a holdout group, with success measured by incremental repeat orders and contribution margin rather than discount redemptions alone.
+2. **Increasing repeat purchases is an important growth opportunity.** Total order counts rose each year, but average orders per active customer fell from **4.36 in 2022 to 3.03 in 2025**. Despite increases in average order value in 2024 and 2025, approximate gross order value per active customer declined from about **€7,344 in 2024 to €6,878 in 2025**, using the rounded averages reported in the analysis. The company should encourage second purchases through relevant accessory recommendations, post-purchase communication, and personalized reactivation offers. Since **61.83%** of observed repeat-order intervals were within 99 days and **83.18%** within 199 days, these periods provide sensible starting points for customer reminders; timing should reflect each customer's purchase history rather than a single fixed schedule.
+
+3. **Tailor customer management to private buyers and business accounts.** The customer revenue distribution is concentrated at the lower end: **49.39%** of active customers generated less than **€5,000** in 2025, while approximately **75.72%** generated less than **€10,000**. The distribution extends to **€75,000**, with no customer revenue above that level represented. The 20 highest-revenue customers were all classified as business customers, and most placed multiple orders across several product categories. The company should offer business customers more proactive account support, replenishment planning, and relevant cross-category offers, while using accessible bundles and complementary-product recommendations to encourage private customers to return. Prioritize outreach using purchasing recency, frequency, and category interests, and assess the value of customer groups using both revenue and profitability.
+
+4. **Protect leading product lines and make selective decisions about weaker sellers.** Guitars & Basses was the leading category in 2025 at **€42.62 million** in line-item revenue. Westwerk led brands at **€8.98 million**, followed by Silverline at **€7.95 million**; Silverline Acoustic Guitar Advanced 945 Navy ranked first among individual products by revenue across 2022–2025. The company should maintain availability and visible merchandising for proven leaders and consider expanding support for products that grew in both units and revenue in every quarter. Products selling no more than five units and generating no more than €500 should be reviewed for margin, stock availability, time on sale, and marketing exposure before any delisting decision. New and discontinued products should be assessed in the context of how long they were actually available for sale.
+
+5. **Make pricing decisions product by product and prioritize profitable sales.** The pricing analysis identifies products whose observed unit volumes remained stable or increased after price rises, as well as products that sold more units after price reductions. These patterns identify candidates for review but do not prove that price changes caused the volume movements; promotions, seasonality, and product availability may also explain them. Avoid broad price changes based on these patterns alone. Instead, selectively pilot adjustments on suitable products and judge them by contribution margin alongside units sold and revenue, taking care not to increase volume at the expense of profitability.
+
+6. **Manage performance through a focused business scorecard.** Leadership should regularly review net sales after shipping fees, order volume, average order value, repeat-purchase frequency, active and returning customers, and product-level units, revenue, and contribution margin together. This will help distinguish growth driven by more orders from growth driven by higher spending, identify retention problems early, and direct inventory and promotional spending toward products and customer groups that create sustainable value. The immediate priorities are to prepare for fourth-quarter demand, improve repeat purchasing, strengthen relationships with business customers, and protect profitable sales of leading products.
+
+
+
+```{python executive-dashboard, echo = FALSE, fig.width = 12, fig.height = 5.5, fig.cap = "Selected business indicators for 2025."}
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyBboxPatch
+
+kpis = [
+  ("FOURTH-QUARTER SHARE", "31.2%", "of 2025 net sales"),
+  ("ORDER FREQUENCY", "3.03", "Orders per active customer"),
+  ("LEADING CATEGORY", "€42.62m", "Guitars & Basses revenue"),
+  ("LEADING BRAND", "€8.98m", "Westwerk revenue")
+]
+
+fig, ax = plt.subplots(figsize = (12, 5.5))
+fig.patch.set_facecolor('#f5f7fa')
+ax.set_facecolor('#f5f7fa')
+ax.set_xlim(0, 12);
+ax.set_ylim(0, 5.5);
+ax.axis('off');
+
+ax.text(
+  0.05, 5.3, 'BUSINESS AT A GLANCE',
+  fontsize = 18,
+  fontweight = 'bold',
+  color = '#1e293b'
+);
+ax.text(
+  0.05, 5.0, 'Selected business indicators | 2025',
+  fontsize = 12, color = '#64748b'
+);
+
+card_width = 5.65
+card_height = 2.15
+card_y = 0.35
+gap = 0.25
+start_x = 0.05
+
+# First box
+x = start_x
+card_y = 2.45
+card = FancyBboxPatch(
+    (x, card_y),
+    card_width,
+    card_height,
+    boxstyle = 'round,pad = 0.03, rounding_size = 0.10',
+    facecolor = '#ffffff',
+    edgecolor = '#dbe2ea',
+    linewidth = 1
+);
+ax.add_patch(card);
+ax.plot(
+    [x + 0.2, x + 0.65],
+    [card_y + 1.85, card_y + 1.85],
+    color = '#218589',
+    linewidth = 3,
+    solid_capstyle = 'round'
+);
+ax.text(
+    x + 0.2, card_y + 1.55, kpis[0][0],
+    fontsize = 12, fontweight = "bold", color = "#64748b"
+);
+ax.text(
+    x + 0.2, card_y + 0.95, kpis[0][1],
+    fontsize = 19, fontweight = "bold", color = "#1e293b"
+);
+ax.text(
+    x + 0.2, card_y + 0.45, kpis[0][2],
+    fontsize = 12, color = "#64748b"
+);
+
+# Second box
+x = start_x + 1 * (card_width + gap)
+card_y = 2.45
+card = FancyBboxPatch(
+    (x, card_y),
+    card_width,
+    card_height,
+    boxstyle = 'round,pad = 0.03, rounding_size = 0.10',
+    facecolor = '#ffffff',
+    edgecolor = '#dbe2ea',
+    linewidth = 1
+);
+ax.add_patch(card);
+ax.plot(
+    [x + 0.2, x + 0.65],
+    [card_y + 1.85, card_y + 1.85],
+    color = '#218589',
+    linewidth = 3,
+    solid_capstyle = 'round'
+);
+ax.text(
+    x + 0.2, card_y + 1.55, kpis[1][0],
+    fontsize = 12, fontweight = "bold", color = "#64748b"
+);
+ax.text(
+    x + 0.2, card_y + 0.95, kpis[1][1],
+    fontsize = 19, fontweight = "bold", color = "#1e293b"
+);
+ax.text(
+    x + 0.2, card_y + 0.45, kpis[1][2],
+    fontsize = 12, color = "#64748b"
+);
+
+# Third box
+x = start_x + 0 * (card_width + gap)
+card_y = 0.1
+card = FancyBboxPatch(
+    (x, card_y),
+    card_width,
+    card_height,
+    boxstyle = 'round,pad = 0.03, rounding_size = 0.10',
+    facecolor = '#ffffff',
+    edgecolor = '#dbe2ea',
+    linewidth = 1
+);
+ax.add_patch(card);
+ax.plot(
+    [x + 0.2, x + 0.65],
+    [card_y + 1.85, card_y + 1.85],
+    color = '#218589',
+    linewidth = 3,
+    solid_capstyle = 'round'
+);
+ax.text(
+    x + 0.2, card_y + 1.55, kpis[2][0],
+    fontsize = 12, fontweight = "bold", color = "#64748b"
+);
+ax.text(
+    x + 0.2, card_y + 0.95, kpis[2][1],
+    fontsize = 19, fontweight = "bold", color = "#1e293b"
+);
+ax.text(
+    x + 0.2, card_y + 0.45, kpis[2][2],
+    fontsize = 12, color = "#64748b"
+);
+
+# Fourth box
+x = start_x + 1 * (card_width + gap)
+card_y = 0.1
+card = FancyBboxPatch(
+    (x, card_y),
+    card_width,
+    card_height,
+    boxstyle = 'round,pad = 0.03, rounding_size = 0.10',
+    facecolor = '#ffffff',
+    edgecolor = '#dbe2ea',
+    linewidth = 1
+);
+ax.add_patch(card);
+ax.plot(
+    [x + 0.2, x + 0.65],
+    [card_y + 1.85, card_y + 1.85],
+    color = '#218589',
+    linewidth = 3,
+    solid_capstyle = 'round'
+);
+ax.text(
+    x + 0.2, card_y + 1.55, kpis[3][0],
+    fontsize = 12, fontweight = "bold", color = "#64748b"
+);
+ax.text(
+    x + 0.2, card_y + 0.95, kpis[3][1],
+    fontsize = 19, fontweight = "bold", color = "#1e293b"
+);
+ax.text(
+    x + 0.2, card_y + 0.45, kpis[3][2],
+    fontsize = 12, color = "#64748b"
+);
+
+```
+
 
 # Company & data information
 
@@ -127,9 +306,11 @@ The data supports, among others, four broad business topics, each with several s
 
 Data manipulation, calculations and table creations are performed in [MySQL](https://www.mysql.com/de/). Graphics and unsupervised learning techniques, used only sparingly where clearly helpful in this MySQL project, are created with [Python](https://www.python.org/), while [R Markdown](https://rmarkdown.rstudio.com/) is used to generate the report and format the final table outputs.
 
+AI tools were used to enhance the written text. No AI was used in the application of MySQL, Python and R Markdown.
+
 # Detailed project results
 
-This section presents the results available so far, with tables, figures, and corresponding recommendations. Results are organized by topic and business question.
+This section presents the results available so far, with tables, figures, and corresponding recommendations. Results are organized by topic and business question. Before running the provided SQL, one should run `SQL Cleaning Script.sql` to create views of cleaned tables from the `musical_retail_germany` database.
 
 ## Revenue & sales performance
 
@@ -256,7 +437,7 @@ FROM sales_long_tab;
 
 The **net sales total** for 2025, defined here as `total_price_eur` minus shipping fees, is **`r money_format(sql_q1)`**.
 
-Table \@ref(tab:sales-monthly-tab) shows monthly net sales for 2025. October, November, and December recorded **`r sql_q1_monthly1$October`**, **`r sql_q1_monthly1$November`**, and **`r sql_q1_monthly1$December`**, respectively. Together, these three months contributed approximately **31.2%** of annual net sales, indicating a pronounced fourth-quarter peak. 
+Table \@ref(tab:sales-monthly-tab) shows monthly net sales for 2025. October, November, and December recorded **`r sql_q1_monthly1$October`**, **`r sql_q1_monthly1$November`**, and **`r sql_q1_monthly1$December`**, respectively. Together, these three months contributed approximately **31.2%** of annual net sales, indicating a pronounced fourth-quarter peak. The company should prepare inventory, fulfilment capacity, and campaign activity ahead of this period, then use monthly demand to adjust replenishment and avoid tying up unnecessary stock outside peak periods.
 
 ```{r sales-monthly-tab, echo = FALSE}
 tab_q1_monthly <- as.data.frame(dplyr::bind_rows(sql_q1_monthly1, sql_q1_monthly2))
@@ -335,7 +516,7 @@ x[[4]] <- "|:--------|-------:|-------:|--------------:|--------:|"
 x
 ```
 
-As Table \@ref(tab:sales-monthly-comp) shows, net sales increased in every month of 2025 compared with the same month in 2024. February had the smallest relative increase (5.72%), followed by April (8.93%) and January (9.12%). The largest relative increases occurred in October, November, and December.
+As Table \@ref(tab:sales-monthly-comp) shows, net sales increased in every month of 2025 compared with the same month in 2024. February had the smallest relative increase (5.72%), followed by April (8.93%) and January (9.12%). The largest relative increases occurred in October, November, and December. Management should protect the activities and product availability supporting this broad-based growth, use targeted campaigns to address weaker-growth months rather than blanket discounts, and scale stock and fulfilment plans before the stronger fourth-quarter period.
 
 ### Is revenue growing?
 
@@ -391,7 +572,7 @@ x
 
 Table \@ref(tab:revenue-monthly-comp) shows positive year-over-year growth for every month in each comparison presented. The growth rate accelerated from 2024 to 2025 in March through December, but slowed in January and February. This is a change in the **growth rate**, not a decline in revenue in those two months.
 
-The largest acceleration was in March, when the growth rate rose from 5.01% to 13.27%—an increase of 8.26 percentage points. From September through December, the growth rate increased by roughly five to seven percentage points. Because this query sums `total_price_eur` without subtracting shipping fees, these figures are not on the same net-of-shipping basis as the sales totals in Sections 6.1.1–6.1.2.
+The largest acceleration was in March, when the growth rate rose from 5.01% to 13.27%—an increase of 8.26 percentage points. From September through December, the growth rate increased by roughly five to seven percentage points. The company should investigate softer growth in January and February and plan capacity for the stronger March-to-year-end trajectory. Because this query sums `total_price_eur` without subtracting shipping fees, these figures are not on the same net-of-shipping basis as the sales totals in Sections 6.1.1–6.1.2; management should compare like-for-like measures when evaluating performance.
 
 ### How many registered and active customers are there?
 
@@ -472,7 +653,7 @@ knitr::kable(
 )
 ```
 
-Table \@ref(tab:reg-cust-tab) shows that the registered-customer base nearly doubled from 2022 to 2025. By the end of 2025, the platform had **`r as.character(sql_q4_1[["year_2025"]])` registered customers**.
+Table \@ref(tab:reg-cust-tab) shows that the registered-customer base nearly doubled from 2022 to 2025. By the end of 2025, the platform had **`r as.character(sql_q4_1[["year_2025"]])` registered customers**. This expanding base gives the company a larger pool to convert into buyers, but registrations alone do not generate sales; make the first-purchase journey straightforward and communicate relevant product benefits to registered people who have not yet ordered.
 
 
 ```{r act-cust-tab, echo = FALSE}
@@ -493,7 +674,7 @@ val_2025 <- paste0(sprintf("%.2f", 100 * tail(all_vals, 1)), "%")
 ```
 
 
-Table \@ref(tab:act-cust-tab) shows the number of **active customers**, defined as customers who placed at least one order in the corresponding year. Active customers are fewer than registered customers in every year. The active-customer share of the registered base ranged from **`r min_v`** to **`r max_v`**, and was **`r val_2025`** in 2025.
+Table \@ref(tab:act-cust-tab) shows the number of **active customers**, defined as customers who placed at least one order in the corresponding year. Active customers are fewer than registered customers in every year. The active-customer share of the registered base ranged from **`r min_v`** to **`r max_v`**, and was **`r val_2025`** in 2025. The gap between registrations and active buyers makes reactivation and first-purchase conversion important alongside acquisition. The company should track active-customer share over time and use appropriate onboarding or win-back communication to turn more of its registered base into purchasing customers.
 
 ### What is the average order value?
 
@@ -529,7 +710,7 @@ x <- knitr::kable(sql_q5,
 x
 ```
 
-According to Table \@ref(tab:tab-average-order), average order value fell slightly from 2022 to 2023 and then increased in both 2024 and 2025. The 2025 average was **`r as.character(sql_q5[["year_2025"]])`**. This calculation uses `total_price_eur`; unlike the net sales totals earlier in this section, it does not subtract shipping fees.
+According to Table \@ref(tab:tab-average-order), average order value fell slightly from 2022 to 2023 and then increased in both 2024 and 2025. The 2025 average was **`r as.character(sql_q5[["year_2025"]])`**. The rise creates an opportunity to promote relevant accessories, bundles, and complementary products, provided these offers protect contribution margin. This calculation uses `total_price_eur`; unlike the net sales totals earlier in this section, it does not subtract shipping fees, so the company should use consistent definitions when comparing campaigns or periods.
 
 ### What accounts for the increase or decrease in revenue?
 
@@ -729,7 +910,7 @@ x[[4]] <- "|:------------|---------------:|-----------:|--------------:|"
 x
 ```
 
-Table \@ref(tab:tab7) shows **`r sql_q7$Total[[1]]` active customers** in 2025, defined as customers who placed at least one order during the year. A **new customer** is one whose first-ever purchase occurred in 2025, regardless of registration date. On this basis, **`r sql_q7$New[[1]]` customers (`r sql_q7$New[[2]]`)** were new buyers and **`r sql_q7$Returning[[1]]` (`r sql_q7$Returning[[2]]`)** were returning buyers.  
+Table \@ref(tab:tab7) shows **`r sql_q7$Total[[1]]` active customers** in 2025, defined as customers who placed at least one order during the year. A **new customer** is one whose first-ever purchase occurred in 2025, regardless of registration date. On this basis, **`r sql_q7$New[[1]]` customers (`r sql_q7$New[[2]]`)** were new buyers and **`r sql_q7$Returning[[1]]` (`r sql_q7$Returning[[2]]`)** were returning buyers. The split should guide distinct commercial priorities: help new buyers reach a useful second purchase, and encourage returning customers to replenish or explore complementary products. Because registration and first purchase are different events, acquisition performance should be judged by actual first orders as well as the repeat orders that follow.
 
 ### How concentrated is revenue among customers?
 
@@ -796,7 +977,7 @@ x <- knitr::kable(sql_q8,
 x
 ```
 
-Table \@ref(tab:tab8) shows 2025 revenue per active customer grouped into revenue intervals. These amounts use `total_price_eur`, so they are not directly comparable with the net-of-shipping sales totals reported earlier. The distribution is strongly right-skewed: **49.39%** of active customers generated less than **€5,000**, and approximately **75.72%** generated less than **€10,000**. Only **0.08%** generated at least **€50,000**. The query’s displayed intervals stop below €75,000, so confirm that the data contain no customers at or above that threshold before treating the table as exhaustive.
+Table \@ref(tab:tab8) shows 2025 revenue per active customer grouped into revenue intervals. These amounts use `total_price_eur`, so they are not directly comparable with the net-of-shipping sales totals reported earlier. The distribution is strongly right-skewed: **49.39%** of active customers generated less than **€5,000**, approximately **75.72%** generated less than **€10,000**, and **0.08%** fell into the displayed bands from **€50,000** up to **€75,000**. The distribution ends at **€75,000**, indicating that no customer revenue exceeded that level. This pattern supports scalable repeat-purchase and cross-sell activity for the broad lower-spending base alongside more personalized account management for high-value buyers.
 
 
 ```{sql connection = con, output.var = "sql_hist_rev", warning = FALSE, echo = FALSE, purl = FALSE}
@@ -835,7 +1016,7 @@ ax.grid(axis = 'y', zorder = 0)
 ax.set_axisbelow(True)
 ```
 
-Figure \@ref(fig:fig-dist-rev), created in Python, combines a histogram of customer-level revenue in 2025 with a kernel density estimate. The plot makes the distribution’s strong right skew and long upper tail easier to see.
+Figure \@ref(fig:fig-dist-rev) combines a histogram of customer-level revenue in 2025 with a kernel density estimate and highlights the distribution’s strong right skew and long upper tail. Commercially, this suggests a two-track approach: make repeat-purchase and complementary-product offers economical to deliver across the broad lower-revenue base, while offering more tailored account support to high-revenue customers. Revenue should be considered alongside gross margin and servicing costs when deciding how much support or incentive each group warrants.
 
 ### What does customer purchasing frequency look like?
 
@@ -909,7 +1090,7 @@ x[[4]] <- "|:---------------------------------------------------------|---------
 x
 ```
 
-Among the order intervals assigned to the reported bins, **61.83%** fell within 99 days of the previous purchase and **83.18%** within 199 days. **3.63%** fell into bins of 400 days or more; this should not be described as the share taking more than a year, because the 300–399-day bin straddles the one-year mark. The table counts order intervals, not unique customers: the 37 observations at 1,000 days or more should therefore be described as **orders**, not customers. Overall, repeat-purchase intervals are strongly right-skewed.
+Among the order intervals assigned to the reported bins, **61.83%** fell within 99 days of the previous purchase and **83.18%** within 199 days. **3.63%** fell into bins of 400 days or more; this should not be described as the share taking more than a year, because the 300–399-day bin straddles the one-year mark. The table counts order intervals, not unique customers: the 37 observations at 1,000 days or more are **orders**, not customers. Overall, repeat-purchase intervals are strongly right-skewed. The company can use the first few months after a purchase as a starting window for relevant accessory recommendations or replenishment reminders, and longer-lapsed intervals for selective win-back outreach. Timing should reflect the product category and individual purchase history, and incentives should be evaluated on incremental margin rather than order count alone.
 
 
 ### Are there high-value customer segments?
@@ -992,7 +1173,14 @@ x[[4]] <- "|-----------------------------:|--------------------------------:|---
 x
 ```
 
-Table \@ref(tab:tab10) summarizes the 20 customers with the highest 2025 revenue. All are classified as business customers in the cleaned data, and most placed multiple orders across several product categories. Many have been purchasing from the company for more than 1,000 days. Each contributed approximately **0.03%–0.04%** of total 2025 customer revenue, so no single customer dominates this measure. Note that revenue alone does not establish profitability; assessing margins or service costs would be needed before calling these customers the most profitable. A next step is to segment the broader customer base using engagement and spending features. For this purpose, we employ principal component analysis (PCA) and clustering techniques in Python.
+Table \@ref(tab:tab10) summarizes the 20 customers with the highest 2025 revenue. All are classified as business customers in the cleaned data, and most placed multiple orders across several product categories. Many have been purchasing from the company for more than 1,000 days. Each contributed approximately **0.03%–0.04%** of total 2025 customer revenue, so no single customer dominates this measure. These patterns support proactive business-account management, including named contact points, replenishment planning, and relevant cross-category offers. Revenue alone does not establish profitability, however, so the level of account support and any bespoke terms should also reflect margins and service costs; business customers should still be segmented by their needs and purchasing behavior rather than treated as one uniform group.
+
+**SQL approach for the customer-segmentation input**
+
+1. Aggregate 2025 gross revenue and order counts at customer level.
+2. Calculate days since the most recent 2025 purchase and days since the first recorded purchase, using 1 January 2026 as the reference date.
+3. Join sales to sale items and product metadata to count the distinct product categories purchased in 2025, and add each customer's cleaned customer type.
+4. Return numeric customer-level features, along with each customer's share of 2025 customer revenue, for use in PCA and K-Means clustering in Python.
 
 ```{sql connection = con, output.var = "sql_q10_2", warning = FALSE, echo = FALSE, purl = FALSE}
 WITH rev_tab AS (
@@ -1370,7 +1558,7 @@ biplot(scores = pca_fit_priv['scores'], loadings = pca_fit_priv['loadings'], s =
 biplot(scores = pca_fit_bus['scores'], loadings = pca_fit_bus['loadings'], s = 5)
 ```
 
-The first two principal components for private and business customers, respevtively, are displayed in the biplots displayed in Figure \@ref(fig:biplot-private) and Figure \@ref(fig:biplot-business). Principal component analysis projects the six features into two dimensions for visualization. The axes are weighted combinations of the original features, not direct measures. The figures also contain the (scaled) loading vectors for the six input variables considered and thus show, how each of them relates to each of the first two principal components. In both cases, we can see that total revenue, the number of orders, and the number of categories purchased items from are strongly correlated with the first principal component. So is recency, as a small value (and thus a small number of days since the last purchase) leads to a larger first principal component. The customer lifetime is only slightly positively related to the first component and slightly negatively related to the second component.  Notably and most strongly correlated with the second principal component is the average revenue per order. Hence, we can interpret the first principal component as the level of customer activity and engagement with the company (in the year 2025), whereas the second principal component mainly provides information about the average spending per order. 
+The biplots in Figures \@ref(fig:biplot-private) and \@ref(fig:biplot-business) suggest that customer behavior is distinguished mainly by overall activity and engagement on one dimension and average spending per order on another. Revenue, order count, category breadth, and recent purchasing activity align strongly with the first component, while average revenue per order is most strongly associated with the second. This gives the company a practical basis for differentiating customer offers: highly engaged customers may respond to relevant add-ons and category expansion, while customers with larger baskets may respond to carefully selected bundles or premium options. The principal components summarize several measures rather than directly measuring customer value, so service and incentive decisions should also account for margin and cost to serve. 
 
 ```{python fig-clust-private, echo = FALSE, eval = TRUE, fig.cap = "K-Means clusters for private customers projected onto the first two principal components."}
 pca_clust_plot(clust_fit_priv, pca_fit_priv)
@@ -1380,9 +1568,9 @@ pca_clust_plot(clust_fit_priv, pca_fit_priv)
 pca_clust_plot(clust_fit_bus, pca_fit_bus)
 ```
 
-Figures \@ref(fig:fig-clust-private) and \@ref(fig:fig-clust-business) show three K-Means clusters for private or business customers, fitted to six standardized numerical features: revenue, order count, average revenue per order, recency, time since first purchase, and number of product categories purchased. For simplicity and easier visualization, we show the clusters (and their centroids) on the identified first two principal components.
+Figures \@ref(fig:fig-clust-private) and \@ref(fig:fig-clust-business) show the private- and business-customer groups across the first two principal components. The groups overlap to some extent, so they should be treated as broad behavioral profiles rather than rigid categories for individual customers.
 
-A tentative interpretation of the clusters is that one group has lower-to-moderate order activity and spending, another has higher activity but lower-to-moderate spending per order, and a third has lower-to-moderate activity but higher spending per order. Members of the second and third cluster can be considered to be more valuable than those of the first cluster. A more-in-depth analysis of the clusters of private and business customers is, however, required to make definitive statements about customer segment value. Therefore, the identified cluster centroids are depicted for each of the original variables (scaled between 0 and 1 by the corresponding variable's minimum and maximum value) in Figures \@ref(fig:fig-clust-private-detail) and \@ref(fig:fig-clust-business-detail).
+The clusters suggest three broad buying patterns: lower-to-moderate activity and spending, higher activity with lower-to-moderate spending per order, and lower-to-moderate activity with higher spending per order. These patterns point to different commercial opportunities. The company can encourage repeat and cross-category purchases among highly active customers with smaller baskets, while offering relevant bundles or premium alternatives to customers who spend more per order. Revenue and engagement do not automatically mean higher profit, so loyalty benefits and service levels should also reflect contribution margin and cost to serve. The detailed cluster profiles below show how the segments differ across the original customer features.
 
 ```{python fig-clust-private-detail, echo = FALSE, eval = TRUE, fig.cap = "Centroids of private customer clusters scaled between 0 and 1."}
 centroid_plot(clust_fit_priv, data_cust_private_red)
@@ -1392,9 +1580,9 @@ centroid_plot(clust_fit_priv, data_cust_private_red)
 centroid_plot(clust_fit_bus, data_cust_bus_red)
 ```
 
-For private customers, there is a a segment (depicted in green) that produces the most total revenue, even though they clearly spend less money per order than another of the customer groups. As is observable, revenue driving group is the most engaged with the company, as it has the longest customer lifetime, the smallest recency and the most product category interactions.
+Among private customers, the green cluster generates the highest total revenue despite lower revenue per order than another segment. It is also the most engaged group, with the longest customer history, the most recent purchase activity (lowest recency), and purchases spanning the most categories. The company should prioritize retaining these customers and recommending relevant products across categories; increasing basket value may be an opportunity, but offers should not undermine the repeat activity that makes this group valuable.
 
-For business customers, the group depicted in purple produces the best key numbers throughout (including the smallest recency).
+Among business customers, the purple cluster has the strongest overall profile across the measured features, including the lowest recency. The company should consider proactive account support, replenishment planning, and relevant cross-category offers for this group, while monitoring contribution margin and servicing costs to ensure that higher engagement also creates sustainable value.
 
 
 ### Are customers becoming more or less valuable?
@@ -1447,7 +1635,7 @@ x <- knitr::kable(sql_q11,
 x
 ```
 
-Table \@ref(tab:tab11) shows that customers who purchased in both 2024 and 2025 generated **€22.46 less revenue per customer on average** in 2025. The mean relative change is **+436.42%**, which is not inconsistent with the negative mean euro change: the two statistics average different quantities, and individual percentage changes can become very large when a customer’s 2024 revenue was small.
+Table \@ref(tab:tab11) shows that customers who purchased in both 2024 and 2025 generated **€22.46 less revenue per customer on average** in 2025. The mean relative change is **+436.42%**, which is not inconsistent with the negative mean euro change: the two statistics average different quantities, and individual percentage changes can become very large when a customer’s 2024 revenue was small. Taken together, these averages do not support a simple claim that the typical customer became more or less valuable; customer-level changes vary widely. The company should identify returning customers whose spending has fallen and tailor retention activity to them, while evaluating growth accounts by absolute revenue and margin as well as percentage growth.
 
 ## Product portfolio
 
@@ -1575,7 +1763,7 @@ x <- knitr::kable(sql_q12_3,
 x
 ```
 
-Across 2022–2025, **Silverline Acoustic Guitar Advanced 945 Navy** ranked first among individual products by line-item revenue. In 2025, **Guitars & Basses** was the leading category at **€42.62 million**, while **Westwerk** was the top brand at **€8.98 million**, followed by Silverline at **€7.95 million**. These rankings describe revenue, not profit or unit sales; margin, units sold, stock availability, and price changes should also be considered before making portfolio decisions.
+Across 2022–2025, **Silverline Acoustic Guitar Advanced 945 Navy** ranked first among individual products by line-item revenue. In 2025, **Guitars & Basses** was the leading category at **€42.62 million**, while **Westwerk** was the top brand at **€8.98 million**, followed by Silverline at **€7.95 million**. The company should protect availability and prominent merchandising for proven revenue drivers, and use category and brand strength to guide supplier and inventory planning. These rankings describe revenue, not profit or unit sales, so decisions about expanding stock or promotional support should also account for margin, units sold, availability, and price changes.
 
 
 ### Which products are growing?
@@ -1651,6 +1839,7 @@ x <- knitr::kable(sql_q13,
 x
 ```
 
+The table includes products whose units sold and line-item revenue both increased in each of the four quarters of 2025 relative to the matching quarter of 2024. This strict filter highlights sustained growth rather than a single-quarter spike, and the table is ordered by summed absolute revenue increase. These products are candidates for stronger availability, replenishment attention, and targeted merchandising or marketing. Before increasing commitments, the company should check contribution margin, inventory requirements, and supplier reliability; the growth pattern alone does not establish profitability or explain why sales increased.
 
 ### Which products have poor sales?
 
@@ -1680,11 +1869,15 @@ WHERE units_sold <= 5 AND revenue <= 500;
 
 `r end_code()`
 
+**Results**
+
 ```{r tab16, echo = FALSE}
 x <- knitr::kable(sql_q14,
              col.names = c("Product", "Units sold", "Revenue"), align = c("l", "r", "r"), caption = "Products with poor sales performance in 2025. They have simultaneously not sold more than five units and not made more than €500,00 in total revenue.", format = "pipe")
 x
 ```
+
+The table flags products available by 1 January 2025 that met both thresholds in the 2025 data: no more than five units sold and no more than €500 in line-item revenue. Treat this as a shortlist for assortment review, not an automatic delisting rule. For each item, the company should compare contribution margin, inventory on hand, carrying costs, time on sale, stock availability, and marketing exposure; reduce replenishment or discontinue products only when the full commercial case supports that decision.
 
 ### How concentrated is revenue among products?
 
@@ -1738,6 +1931,8 @@ ORDER BY lower_bound ASC;
 
 `r end_code()`
 
+**Results**
+
 ```{r tab17, echo = FALSE}
 x <- knitr::kable(sql_q15,
              col.names = c("Interval", "Count"), align = c("l", "r"), caption = "Tabular histogram showing the number of products generating a certain amount of revenue in 2025.", format = "pipe")
@@ -1779,10 +1974,15 @@ ax.grid(axis = 'y');
 ax.set_axisbelow(True);
 ```
 
+The table and histogram group products by total line-item revenue in 2025, so the count in each band indicates how many products fall within that revenue range rather than how much total revenue the band contributes. The company can use these bands to make assortment decisions at different levels: protect availability for important revenue contributors and review lower-revenue items for demand, contribution margin, carrying costs, and their role in covering customer needs. Because the distribution does not by itself show margin, unit sales, or reliance on individual products, revenue bands should inform—not determine—stocking and delisting decisions.
 
 ### Which products are newly introduced?
 
 **SQL approach for Table \@ref(tab:tab18)**
+
+1. Join sales and sale-item records to cleaned product metadata, then keep products whose `available_from` date falls in 2025.
+2. Sum units sold and line-item revenue for each product.
+3. Sort products by revenue in descending order and return the first 20.
 
 `r start_code()`
 
@@ -1801,15 +2001,23 @@ LIMIT 20;
 
 `r end_code()`
 
+**Results**
+
 ```{r tab18, echo = FALSE}
 x <- knitr::kable(sql_q16,
              col.names = c("Product", "Category", "Introduced at", "Sold units", "Revenue"), align = c("l", "l", "r", "r", "r"), caption = "Top 20 of products in 2025 (by revenue generated) newly introduced in 2025.", format = "pipe")
 x
 ```
 
+Table \@ref(tab:tab18) lists up to 20 products introduced in 2025 that generated recorded sales, ordered by their line-item revenue for the year. Units sold and revenue describe their observed sales during 2025, but products became available at different points in the year, so their totals are not directly comparable as full-year performance. Newly introduced products with no recorded sales are not included. The company should judge launches in relation to time available for sale and early sell-through, provide targeted visibility for promising products, and avoid withdrawing a recent launch solely because it had fewer selling days than established items.
+
 ### Which products have been discontinued?
 
 **SQL approach for Table \@ref(tab:tab19)**
+
+1. Join sales and sale-item records to cleaned product metadata to retrieve product names, categories, units, and line-item revenue.
+2. Keep sales made in 2025 for products whose recorded `discontinued_at` date falls in 2025.
+3. Sum units sold and revenue by product, sort by revenue in descending order, and return up to 20 products.
 
 `r start_code()`
 
@@ -1828,18 +2036,26 @@ LIMIT 20;
 
 `r end_code()`
 
+**Results**
+
 ```{r tab19, echo = FALSE}
 x <- knitr::kable(sql_q17,
              col.names = c("Product", "Category", "Discontinued at", "Sold units", "Revenue"), align = c("l", "l", "r", "r", "r"), caption = "Top 20 of products in 2025 (by revenue generated) discontinued in 2025.", format = "pipe")
 x
 ```
 
+Table \@ref(tab:tab19) lists up to 20 products discontinued in 2025 that also had recorded sales during 2025, ordered by total line-item revenue. These values describe sales across the calendar year; they are not necessarily sales made before each product's discontinuation date, so they should not be treated as pre-discontinuation demand alone. The company can use the list to plan substitute products, communicate replacements to repeat buyers, and manage remaining inventory. Clearance, replacement, and customer-notification decisions should account for the timing of discontinuation, stock on hand, and profitability.
 
 ## Pricing
 
 ### Which products experienced major price changes?
 
 **SQL approach for Table \@ref(tab:tab20)**
+
+1. Join cleaned product details to price-history records and exclude products first available in 2025.
+2. Use `LAG()` within each product's price history to retrieve the preceding price for every price change.
+3. Keep price changes introduced in 2025 and calculate absolute and relative differences from the preceding price.
+4. Retain changes of at least +12% or at most -9%, and sort the results by the signed price difference in descending order.
 
 `r start_code()`
 
@@ -1877,14 +2093,24 @@ ORDER BY price_change DESC;
 
 `r end_code()`
 
+**Results**
+
 ```{r tab20, echo = FALSE}
 x <- knitr::kable(sql_q18,
              col.names = c("Product", "Category", "New price date", "Old price", "New price", 'Price change (abs.)', 'Price change (rel.)'), align = c("l", "l", "r", "r", "r", "r", "r"), caption = "Products in 2025 with the strongest (positive and negative) relative price changes.", format = "pipe")
 x
 ```
 
+The table identifies price revisions introduced in 2025 that crossed at least one predefined threshold: an increase of 12% or more, or a decrease of 9% or more. Because the thresholds are not symmetric, the table is a targeted screen rather than a complete list of all price changes, and changes between -9% and +12% are omitted. The company should review these larger changes against units sold, realised selling price, competitor positioning where available, and contribution margin. A price movement alone does not show whether demand or profitability improved, so broad price changes should not be based on this list in isolation.
 
 ### Which products increased in price without losing much volume?
+
+**SQL approach for Table \@ref(tab:tab21)**
+
+1. Join sales from 2024–2025 to sale items and product details, and build effective price intervals from each product's price history using `LAG()` and `LEAD()`.
+2. Select price changes effective in 2025 and assign sales timestamps within a 56-day window centered on each change (28 days on either side).
+3. Aggregate units sold for records classified as before and after the change, then calculate the changes in unit volume and price.
+4. Retain cases with a price increase and no decrease in units sold, returning up to 15 rows.
 
 `r start_code()`
 
@@ -1981,13 +2207,23 @@ LIMIT 15;
 
 `r end_code()`
 
+**Results**
+
 ```{r tab21, echo = FALSE}
 x <- knitr::kable(sql_q20,
              col.names = c("Product ID", "Product name", "Units (before)", "Units (after)", "Unit change (abs.)", 'Unit change (rel.)', 'New price effective', 'Price old', 'Price new', 'Price change (abs.)', 'Price change (rel.)'), align = c("r", "l", "r", "r", "r", "r", "r", "r", "r", "r", "r"), caption = "Selected list of items with price increases but stable or increasing sales volumes.", format = "pipe")
 x
 ```
 
+Each listed case passes the screening condition: the price difference is positive and the computed unit-volume difference is nonnegative. The comparison uses sales assigned to a 56-day window centered on a 2025 price-change date and classified into before/after groups. These products are candidates for a pricing review because the observed increase was not accompanied by lower units in the selected window. The company should check contribution margin and a longer sales period before retaining or testing a higher price; seasonality, promotions, stock availability, and other factors can affect short-term volume. The query returns at most 15 matching rows.
+
 ### Which products became cheaper but sold considerably more?
+
+**SQL approach for Table \@ref(tab:tab22)**
+
+1. Join 2024–2025 sales to sale items and product details, and reconstruct the effective price intervals from the price history.
+2. For price changes effective in 2025, assign sales timestamps within a 56-day window centered on each change and classify records as before or after using the price-history dates.
+3. Calculate absolute and relative changes in units sold and price, then keep price decreases associated with an increase of at least eight units sold.
 
 `r start_code()`
 
@@ -2083,14 +2319,23 @@ WHERE units_change_abs >= 8 AND price_change_abs < 0;
 
 `r end_code()`
 
+**Results**
+
 ```{r tab22, echo = FALSE}
 x <- knitr::kable(sql_q21,
              col.names = c("Product ID", "Product name", "Units (before)", "Units (after)", "Unit change (abs.)", 'Unit change (rel.)', 'New price effective', 'Price old', 'Price new', 'Price change (abs.)', 'Price change (rel.)'), align = c("r", "l", "r", "r", "r", "r", "r", "r", "r", "r", "r"), caption = "Selected list of items with price drops and considerable volume increase.", format = "pipe")
 x
 ```
 
+The table contains cases where the computed price difference is negative and the computed unit-volume increase is at least eight units. These are products for which the before/after comparison shows a price drop alongside higher volume. Because selection is based on an absolute unit increase, products with different starting sales volumes can qualify; compare both unit and percentage changes, and check whether the added volume generated enough contribution to offset the lower price. The association is not proof that the price reduction caused the increase, since seasonality, promotions, stock availability, and other factors may also influence sales.
+
 ### Which brands/categories have the highest prices?
 
+**SQL approach for Tables \@ref(tab:tab23) and \@ref(tab:tab24)**
+
+1. Join cleaned product metadata to product-price history and use `LAG()` to retrieve the three most recent recorded prices and their effective dates.
+2. Treat a missing discontinuation date as 31 December 2025, calculate the number of days each of the tracked prices applied during 2025, and derive a time-weighted average price for each product.
+3. Average these product-level prices by brand and return the ten highest brand averages; separately average them by category and sort the categories from highest to lowest.
 
 `r start_code()`
 
@@ -2205,6 +2450,7 @@ ORDER BY AVG(average_price) DESC;
 
 `r end_code()`
 
+**Results**
 
 ```{r tab23, echo = FALSE}
 x <- knitr::kable(sql_q22,
@@ -2217,3 +2463,5 @@ x <- knitr::kable(sql_q23,
              col.names = c('Category', 'Average product price'), align = c("l", "r"), caption = "Average product prices by product category in 2025.", format = "pipe")
 x
 ```
+
+Tables \@ref(tab:tab23) and \@ref(tab:tab24) show average product prices by brand (the ten highest averages) and category. The calculation estimates each product's average listed price using the time represented by its recorded prices in 2025, then averages across products; it is not weighted by units sold. The query includes products with no recorded discontinuation date and products discontinued in 2025, while excluding products discontinued before 2025. The company can use these rankings to inform product positioning and the balance between premium and accessible offerings, but should not assume that higher prices mean stronger demand or better profit. Unit volumes, realised prices, product-level margins, and the sales mix should inform assortment and pricing decisions.

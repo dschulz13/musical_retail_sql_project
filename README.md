@@ -1,7 +1,7 @@
 Music Retailer Sales SQL Project
 ================
 Dominik Schulz,
-October 17, 2026
+October 18, 2026
 
 - [1 Executive summary](#1-executive-summary)
 - [2 Company & data information](#2-company--data-information)
@@ -13,20 +13,98 @@ October 17, 2026
   - [5.3 Product portfolio](#53-product-portfolio)
   - [5.4 Pricing](#54-pricing)
 
-**Note:** This entire project is currently a work in progress and not
-yet finished. It will be updated regularly.
-
 # 1 Executive summary
 
-1.  Revenue has grown, but customers are placing fewer orders per active
-    customer over time. The 2024–2025 decomposition below identifies
-    higher order volume as the largest arithmetic contributor to the
-    increase in gross order value. Customer acquisition remains
-    important, but acquisition should be complemented by retention and
-    reactivation efforts. Targeted offers or a loyalty scheme could be
-    tested with a holdout group, with success measured by incremental
-    repeat orders and contribution margin rather than discount
-    redemptions alone.
+1.  **Sales are growing, with a clear fourth-quarter peak.** Net sales
+    after subtracting shipping fees increased in 2025 compared with
+    2024, and every month recorded year-over-year growth. October
+    through December contributed approximately **31.2%** of 2025 net
+    sales, while growth slowed in January and February. The company
+    should prepare inventory, fulfilment capacity, and marketing
+    campaigns ahead of the fourth-quarter peak. For January and
+    February, use targeted promotions and timely replenishment to
+    support demand without relying on blanket discounts.
+
+2.  **Increasing repeat purchases is an important growth opportunity.**
+    Total order counts rose each year, but average orders per active
+    customer fell from **4.36 in 2022 to 3.03 in 2025**. Despite
+    increases in average order value in 2024 and 2025, approximate gross
+    order value per active customer declined from about **€7,344 in 2024
+    to €6,878 in 2025**, using the rounded averages reported in the
+    analysis. The company should encourage second purchases through
+    relevant accessory recommendations, post-purchase communication, and
+    personalized reactivation offers. Since **61.83%** of observed
+    repeat-order intervals were within 99 days and **83.18%** within 199
+    days, these periods provide sensible starting points for customer
+    reminders; timing should reflect each customer’s purchase history
+    rather than a single fixed schedule.
+
+3.  **Tailor customer management to private buyers and business
+    accounts.** The customer revenue distribution is concentrated at the
+    lower end: **49.39%** of active customers generated less than
+    **€5,000** in 2025, while approximately **75.72%** generated less
+    than **€10,000**. The distribution extends to **€75,000**, with no
+    customer revenue above that level represented. The 20
+    highest-revenue customers were all classified as business customers,
+    and most placed multiple orders across several product categories.
+    The company should offer business customers more proactive account
+    support, replenishment planning, and relevant cross-category offers,
+    while using accessible bundles and complementary-product
+    recommendations to encourage private customers to return. Prioritize
+    outreach using purchasing recency, frequency, and category
+    interests, and assess the value of customer groups using both
+    revenue and profitability.
+
+4.  **Protect leading product lines and make selective decisions about
+    weaker sellers.** Guitars & Basses was the leading category in 2025
+    at **€42.62 million** in line-item revenue. Westwerk led brands at
+    **€8.98 million**, followed by Silverline at **€7.95 million**;
+    Silverline Acoustic Guitar Advanced 945 Navy ranked first among
+    individual products by revenue across 2022–2025. The company should
+    maintain availability and visible merchandising for proven leaders
+    and consider expanding support for products that grew in both units
+    and revenue in every quarter. Products selling no more than five
+    units and generating no more than €500 should be reviewed for
+    margin, stock availability, time on sale, and marketing exposure
+    before any delisting decision. New and discontinued products should
+    be assessed in the context of how long they were actually available
+    for sale.
+
+5.  **Make pricing decisions product by product and prioritize
+    profitable sales.** The pricing analysis identifies products whose
+    observed unit volumes remained stable or increased after price
+    rises, as well as products that sold more units after price
+    reductions. These patterns identify candidates for review but do not
+    prove that price changes caused the volume movements; promotions,
+    seasonality, and product availability may also explain them. Avoid
+    broad price changes based on these patterns alone. Instead,
+    selectively pilot adjustments on suitable products and judge them by
+    contribution margin alongside units sold and revenue, taking care
+    not to increase volume at the expense of profitability.
+
+6.  **Manage performance through a focused business scorecard.**
+    Leadership should regularly review net sales after shipping fees,
+    order volume, average order value, repeat-purchase frequency, active
+    and returning customers, and product-level units, revenue, and
+    contribution margin together. This will help distinguish growth
+    driven by more orders from growth driven by higher spending,
+    identify retention problems early, and direct inventory and
+    promotional spending toward products and customer groups that create
+    sustainable value. The immediate priorities are to prepare for
+    fourth-quarter demand, improve repeat purchasing, strengthen
+    relationships with business customers, and protect profitable sales
+    of leading products.
+
+<div class="figure" style="text-align: center">
+
+<img src="README_files/figure-gfm/executive-dashboard-1.png" alt="Selected business indicators for 2025." width="1152" />
+<p class="caption">
+
+<span id="fig:executive-dashboard"></span>Figure 1.1: Selected business
+indicators for 2025.
+</p>
+
+</div>
 
 # 2 Company & data information
 
@@ -107,11 +185,16 @@ project, are created with [Python](https://www.python.org/), while [R
 Markdown](https://rmarkdown.rstudio.com/) is used to generate the report
 and format the final table outputs.
 
+AI tools were used to enhance the written text. No AI was used in the
+application of MySQL, Python and R Markdown.
+
 # 5 Detailed project results
 
 This section presents the results available so far, with tables,
 figures, and corresponding recommendations. Results are organized by
-topic and business question.
+topic and business question. Before running the provided SQL, one should
+run `SQL Cleaning Script.sql` to create views of cleaned tables from the
+`musical_retail_germany` database.
 
 ## 5.1 Revenue & sales performance
 
@@ -227,7 +310,10 @@ Table <a href="#tab:sales-monthly-tab">5.1</a> shows monthly net sales
 for 2025. October, November, and December recorded **€15,862,459.29**,
 **€20,654,304.18**, and **€19,996,241.47**, respectively. Together,
 these three months contributed approximately **31.2%** of annual net
-sales, indicating a pronounced fourth-quarter peak.
+sales, indicating a pronounced fourth-quarter peak. The company should
+prepare inventory, fulfilment capacity, and campaign activity ahead of
+this period, then use monthly demand to adjust replenishment and avoid
+tying up unnecessary stock outside peak periods.
 
 |  | January | February | March | April | May | June | July | August | September | October | November | December |
 |----|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -334,7 +420,11 @@ As Table <a href="#tab:sales-monthly-comp">5.2</a> shows, net sales
 increased in every month of 2025 compared with the same month in 2024.
 February had the smallest relative increase (5.72%), followed by April
 (8.93%) and January (9.12%). The largest relative increases occurred in
-October, November, and December.
+October, November, and December. Management should protect the
+activities and product availability supporting this broad-based growth,
+use targeted campaigns to address weaker-growth months rather than
+blanket discounts, and scale stock and fulfilment plans before the
+stronger fourth-quarter period.
 
 ### 5.1.3 Is revenue growing?
 
@@ -415,9 +505,13 @@ not a decline in revenue in those two months.
 The largest acceleration was in March, when the growth rate rose from
 5.01% to 13.27%—an increase of 8.26 percentage points. From September
 through December, the growth rate increased by roughly five to seven
-percentage points. Because this query sums `total_price_eur` without
-subtracting shipping fees, these figures are not on the same
-net-of-shipping basis as the sales totals in Sections 6.1.1–6.1.2.
+percentage points. The company should investigate softer growth in
+January and February and plan capacity for the stronger
+March-to-year-end trajectory. Because this query sums `total_price_eur`
+without subtracting shipping fees, these figures are not on the same
+net-of-shipping basis as the sales totals in Sections 6.1.1–6.1.2;
+management should compare like-for-like measures when evaluating
+performance.
 
 ### 5.1.4 How many registered and active customers are there?
 
@@ -505,7 +599,11 @@ registered customers by year.
 
 Table <a href="#tab:reg-cust-tab">5.4</a> shows that the
 registered-customer base nearly doubled from 2022 to 2025. By the end of
-2025, the platform had **30,000 registered customers**.
+2025, the platform had **30,000 registered customers**. This expanding
+base gives the company a larger pool to convert into buyers, but
+registrations alone do not generate sales; make the first-purchase
+journey straightforward and communicate relevant product benefits to
+registered people who have not yet ordered.
 
 |   2022 |   2023 |   2024 |   2025 |
 |-------:|-------:|-------:|-------:|
@@ -518,7 +616,12 @@ Table <a href="#tab:act-cust-tab">5.5</a> shows the number of **active
 customers**, defined as customers who placed at least one order in the
 corresponding year. Active customers are fewer than registered customers
 in every year. The active-customer share of the registered base ranged
-from **87.63%** to **90.39%**, and was **88.03%** in 2025.
+from **87.63%** to **90.39%**, and was **88.03%** in 2025. The gap
+between registrations and active buyers makes reactivation and
+first-purchase conversion important alongside acquisition. The company
+should track active-customer share over time and use appropriate
+onboarding or win-back communication to turn more of its registered base
+into purchasing customers.
 
 ### 5.1.5 What is the average order value?
 
@@ -562,9 +665,12 @@ value for years 2022 through 2025.
 
 According to Table <a href="#tab:tab-average-order">5.6</a>, average
 order value fell slightly from 2022 to 2023 and then increased in both
-2024 and 2025. The 2025 average was **€2,268.35**. This calculation uses
-`total_price_eur`; unlike the net sales totals earlier in this section,
-it does not subtract shipping fees.
+2024 and 2025. The 2025 average was **€2,268.35**. The rise creates an
+opportunity to promote relevant accessories, bundles, and complementary
+products, provided these offers protect contribution margin. This
+calculation uses `total_price_eur`; unlike the net sales totals earlier
+in this section, it does not subtract shipping fees, so the company
+should use consistent definitions when comparing campaigns or periods.
 
 ### 5.1.6 What accounts for the increase or decrease in revenue?
 
@@ -808,7 +914,11 @@ Table <a href="#tab:tab7">5.9</a> shows **26,408 active customers** in
 year. A **new customer** is one whose first-ever purchase occurred in
 2025, regardless of registration date. On this basis, **5,619 customers
 (21.28%)** were new buyers and **20,789 (78.72%)** were returning
-buyers.
+buyers. The split should guide distinct commercial priorities: help new
+buyers reach a useful second purchase, and encourage returning customers
+to replenish or explore complementary products. Because registration and
+first purchase are different events, acquisition performance should be
+judged by actual first orders as well as the repeat orders that follow.
 
 ### 5.2.2 How concentrated is revenue among customers?
 
@@ -901,11 +1011,13 @@ customer grouped into revenue intervals. These amounts use
 `total_price_eur`, so they are not directly comparable with the
 net-of-shipping sales totals reported earlier. The distribution is
 strongly right-skewed: **49.39%** of active customers generated less
-than **€5,000**, and approximately **75.72%** generated less than
-**€10,000**. Only **0.08%** generated at least **€50,000**. The query’s
-displayed intervals stop below €75,000, so confirm that the data contain
-no customers at or above that threshold before treating the table as
-exhaustive.
+than **€5,000**, approximately **75.72%** generated less than
+**€10,000**, and **0.08%** fell into the displayed bands from
+**€50,000** up to **€75,000**. The distribution ends at **€75,000**,
+indicating that no customer revenue exceeded that level. This pattern
+supports scalable repeat-purchase and cross-sell activity for the broad
+lower-spending base alongside more personalized account management for
+high-value buyers.
 
 <div class="figure" style="text-align: center">
 
@@ -918,10 +1030,15 @@ density estimate of customer-level revenue in 2025.
 
 </div>
 
-Figure <a href="#fig:fig-dist-rev">5.1</a>, created in Python, combines
-a histogram of customer-level revenue in 2025 with a kernel density
-estimate. The plot makes the distribution’s strong right skew and long
-upper tail easier to see.
+Figure <a href="#fig:fig-dist-rev">5.1</a> combines a histogram of
+customer-level revenue in 2025 with a kernel density estimate and
+highlights the distribution’s strong right skew and long upper tail.
+Commercially, this suggests a two-track approach: make repeat-purchase
+and complementary-product offers economical to deliver across the broad
+lower-revenue base, while offering more tailored account support to
+high-revenue customers. Revenue should be considered alongside gross
+margin and servicing costs when deciding how much support or incentive
+each group warrants.
 
 ### 5.2.3 What does customer purchasing frequency look like?
 
@@ -1017,9 +1134,14 @@ within 99 days of the previous purchase and **83.18%** within 199 days.
 **3.63%** fell into bins of 400 days or more; this should not be
 described as the share taking more than a year, because the 300–399-day
 bin straddles the one-year mark. The table counts order intervals, not
-unique customers: the 37 observations at 1,000 days or more should
-therefore be described as **orders**, not customers. Overall,
-repeat-purchase intervals are strongly right-skewed.
+unique customers: the 37 observations at 1,000 days or more are
+**orders**, not customers. Overall, repeat-purchase intervals are
+strongly right-skewed. The company can use the first few months after a
+purchase as a starting window for relevant accessory recommendations or
+replenishment reminders, and longer-lapsed intervals for selective
+win-back outreach. Timing should reflect the product category and
+individual purchase history, and incentives should be evaluated on
+incremental margin rather than order count alone.
 
 ### 5.2.4 Are there high-value customer segments?
 
@@ -1131,12 +1253,27 @@ highest 2025 revenue. All are classified as business customers in the
 cleaned data, and most placed multiple orders across several product
 categories. Many have been purchasing from the company for more than
 1,000 days. Each contributed approximately **0.03%–0.04%** of total 2025
-customer revenue, so no single customer dominates this measure. Note
-that revenue alone does not establish profitability; assessing margins
-or service costs would be needed before calling these customers the most
-profitable. A next step is to segment the broader customer base using
-engagement and spending features. For this purpose, we employ principal
-component analysis (PCA) and clustering techniques in Python.
+customer revenue, so no single customer dominates this measure. These
+patterns support proactive business-account management, including named
+contact points, replenishment planning, and relevant cross-category
+offers. Revenue alone does not establish profitability, however, so the
+level of account support and any bespoke terms should also reflect
+margins and service costs; business customers should still be segmented
+by their needs and purchasing behavior rather than treated as one
+uniform group.
+
+**SQL approach for the customer-segmentation input**
+
+1.  Aggregate 2025 gross revenue and order counts at customer level.
+2.  Calculate days since the most recent 2025 purchase and days since
+    the first recorded purchase, using 1 January 2026 as the reference
+    date.
+3.  Join sales to sale items and product metadata to count the distinct
+    product categories purchased in 2025, and add each customer’s
+    cleaned customer type.
+4.  Return numeric customer-level features, along with each customer’s
+    share of 2025 customer revenue, for use in PCA and K-Means
+    clustering in Python.
 
 <details>
 
@@ -1325,27 +1462,19 @@ to business customer data.
 
 </div>
 
-The first two principal components for private and business customers,
-respevtively, are displayed in the biplots displayed in Figure
-<a href="#fig:biplot-private">5.2</a> and Figure
-<a href="#fig:biplot-business">5.3</a>. Principal component analysis
-projects the six features into two dimensions for visualization. The
-axes are weighted combinations of the original features, not direct
-measures. The figures also contain the (scaled) loading vectors for the
-six input variables considered and thus show, how each of them relates
-to each of the first two principal components. In both cases, we can see
-that total revenue, the number of orders, and the number of categories
-purchased items from are strongly correlated with the first principal
-component. So is recency, as a small value (and thus a small number of
-days since the last purchase) leads to a larger first principal
-component. The customer lifetime is only slightly positively related to
-the first component and slightly negatively related to the second
-component. Notably and most strongly correlated with the second
-principal component is the average revenue per order. Hence, we can
-interpret the first principal component as the level of customer
-activity and engagement with the company (in the year 2025), whereas the
-second principal component mainly provides information about the average
-spending per order.
+The biplots in Figures <a href="#fig:biplot-private">5.2</a> and
+<a href="#fig:biplot-business">5.3</a> suggest that customer behavior is
+distinguished mainly by overall activity and engagement on one dimension
+and average spending per order on another. Revenue, order count,
+category breadth, and recent purchasing activity align strongly with the
+first component, while average revenue per order is most strongly
+associated with the second. This gives the company a practical basis for
+differentiating customer offers: highly engaged customers may respond to
+relevant add-ons and category expansion, while customers with larger
+baskets may respond to carefully selected bundles or premium options.
+The principal components summarize several measures rather than directly
+measuring customer value, so service and incentive decisions should also
+account for margin and cost to serve.
 
 <div class="figure" style="text-align: center">
 
@@ -1371,26 +1500,23 @@ components.
 </div>
 
 Figures <a href="#fig:fig-clust-private">5.4</a> and
-<a href="#fig:fig-clust-business">5.5</a> show three K-Means clusters
-for private or business customers, fitted to six standardized numerical
-features: revenue, order count, average revenue per order, recency, time
-since first purchase, and number of product categories purchased. For
-simplicity and easier visualization, we show the clusters (and their
-centroids) on the identified first two principal components.
+<a href="#fig:fig-clust-business">5.5</a> show the private- and
+business-customer groups across the first two principal components. The
+groups overlap to some extent, so they should be treated as broad
+behavioral profiles rather than rigid categories for individual
+customers.
 
-A tentative interpretation of the clusters is that one group has
-lower-to-moderate order activity and spending, another has higher
-activity but lower-to-moderate spending per order, and a third has
-lower-to-moderate activity but higher spending per order. Members of the
-second and third cluster can be considered to be more valuable than
-those of the first cluster. A more-in-depth analysis of the clusters of
-private and business customers is, however, required to make definitive
-statements about customer segment value. Therefore, the identified
-cluster centroids are depicted for each of the original variables
-(scaled between 0 and 1 by the corresponding variable’s minimum and
-maximum value) in Figures
-<a href="#fig:fig-clust-private-detail">5.6</a> and
-<a href="#fig:fig-clust-business-detail">5.7</a>.
+The clusters suggest three broad buying patterns: lower-to-moderate
+activity and spending, higher activity with lower-to-moderate spending
+per order, and lower-to-moderate activity with higher spending per
+order. These patterns point to different commercial opportunities. The
+company can encourage repeat and cross-category purchases among highly
+active customers with smaller baskets, while offering relevant bundles
+or premium alternatives to customers who spend more per order. Revenue
+and engagement do not automatically mean higher profit, so loyalty
+benefits and service levels should also reflect contribution margin and
+cost to serve. The detailed cluster profiles below show how the segments
+differ across the original customer features.
 
 <div class="figure" style="text-align: center">
 
@@ -1414,15 +1540,21 @@ business customer clusters scaled between 0 and 1.
 
 </div>
 
-For private customers, there is a a segment (depicted in green) that
-produces the most total revenue, even though they clearly spend less
-money per order than another of the customer groups. As is observable,
-revenue driving group is the most engaged with the company, as it has
-the longest customer lifetime, the smallest recency and the most product
-category interactions.
+Among private customers, the green cluster generates the highest total
+revenue despite lower revenue per order than another segment. It is also
+the most engaged group, with the longest customer history, the most
+recent purchase activity (lowest recency), and purchases spanning the
+most categories. The company should prioritize retaining these customers
+and recommending relevant products across categories; increasing basket
+value may be an opportunity, but offers should not undermine the repeat
+activity that makes this group valuable.
 
-For business customers, the group depicted in purple produces the best
-key numbers throughout (including the smallest recency).
+Among business customers, the purple cluster has the strongest overall
+profile across the measured features, including the lowest recency. The
+company should consider proactive account support, replenishment
+planning, and relevant cross-category offers for this group, while
+monitoring contribution margin and servicing costs to ensure that higher
+engagement also creates sustainable value.
 
 ### 5.2.5 Are customers becoming more or less valuable?
 
@@ -1485,7 +1617,13 @@ in both 2024 and 2025 generated **€22.46 less revenue per customer on
 average** in 2025. The mean relative change is **+436.42%**, which is
 not inconsistent with the negative mean euro change: the two statistics
 average different quantities, and individual percentage changes can
-become very large when a customer’s 2024 revenue was small.
+become very large when a customer’s 2024 revenue was small. Taken
+together, these averages do not support a simple claim that the typical
+customer became more or less valuable; customer-level changes vary
+widely. The company should identify returning customers whose spending
+has fallen and tailor retention activity to them, while evaluating
+growth accounts by absolute revenue and margin as well as percentage
+growth.
 
 ## 5.3 Product portfolio
 
@@ -1744,9 +1882,12 @@ Across 2022–2025, **Silverline Acoustic Guitar Advanced 945 Navy**
 ranked first among individual products by line-item revenue. In 2025,
 **Guitars & Basses** was the leading category at **€42.62 million**,
 while **Westwerk** was the top brand at **€8.98 million**, followed by
-Silverline at **€7.95 million**. These rankings describe revenue, not
-profit or unit sales; margin, units sold, stock availability, and price
-changes should also be considered before making portfolio decisions.
+Silverline at **€7.95 million**. The company should protect availability
+and prominent merchandising for proven revenue drivers, and use category
+and brand strength to guide supplier and inventory planning. These
+rankings describe revenue, not profit or unit sales, so decisions about
+expanding stock or promotional support should also account for margin,
+units sold, availability, and price changes.
 
 ### 5.3.2 Which products are growing?
 
@@ -1846,6 +1987,17 @@ ORDER BY SUM(dt.change_rev_abs) DESC;
 (in simultaneously revenue and units sold) in each quarter of 2025 with
 respect to the corresponding 2024 quarter.
 
+The table includes products whose units sold and line-item revenue both
+increased in each of the four quarters of 2025 relative to the matching
+quarter of 2024. This strict filter highlights sustained growth rather
+than a single-quarter spike, and the table is ordered by summed absolute
+revenue increase. These products are candidates for stronger
+availability, replenishment attention, and targeted merchandising or
+marketing. Before increasing commitments, the company should check
+contribution margin, inventory requirements, and supplier reliability;
+the growth pattern alone does not establish profitability or explain why
+sales increased.
+
 ### 5.3.3 Which products have poor sales?
 
 **SQL approach for Table <a href="#tab:tab16">5.18</a>**
@@ -1879,6 +2031,8 @@ WHERE units_sold <= 5 AND revenue <= 500;
 
 </details>
 
+**Results**
+
 | Product                                           | Units sold | Revenue |
 |:--------------------------------------------------|-----------:|--------:|
 | Holz & Draht Mandolin Urban 224 White             |          3 |  €68.73 |
@@ -1895,6 +2049,15 @@ WHERE units_sold <= 5 AND revenue <= 500;
 <span id="tab:tab16"></span>Table 5.18: Products with poor sales
 performance in 2025. They have simultaneously not sold more than five
 units and not made more than €500,00 in total revenue.
+
+The table flags products available by 1 January 2025 that met both
+thresholds in the 2025 data: no more than five units sold and no more
+than €500 in line-item revenue. Treat this as a shortlist for assortment
+review, not an automatic delisting rule. For each item, the company
+should compare contribution margin, inventory on hand, carrying costs,
+time on sale, stock availability, and marketing exposure; reduce
+replenishment or discontinue products only when the full commercial case
+supports that decision.
 
 ### 5.3.4 How concentrated is revenue among products?
 
@@ -1953,6 +2116,8 @@ ORDER BY lower_bound ASC;
 
 </details>
 
+**Results**
+
 | Interval                        | Count |
 |:--------------------------------|------:|
 | \[€0.00, €100,000.00)           |  2903 |
@@ -1984,9 +2149,26 @@ revenue in 2025 by number of products within specified revenue ranges.
 
 </div>
 
+The table and histogram group products by total line-item revenue in
+2025, so the count in each band indicates how many products fall within
+that revenue range rather than how much total revenue the band
+contributes. The company can use these bands to make assortment
+decisions at different levels: protect availability for important
+revenue contributors and review lower-revenue items for demand,
+contribution margin, carrying costs, and their role in covering customer
+needs. Because the distribution does not by itself show margin, unit
+sales, or reliance on individual products, revenue bands should
+inform—not determine—stocking and delisting decisions.
+
 ### 5.3.5 Which products are newly introduced?
 
 **SQL approach for Table <a href="#tab:tab18">5.20</a>**
+
+1.  Join sales and sale-item records to cleaned product metadata, then
+    keep products whose `available_from` date falls in 2025.
+2.  Sum units sold and line-item revenue for each product.
+3.  Sort products by revenue in descending order and return the first
+    20. 
 
 <details>
 
@@ -2008,6 +2190,8 @@ LIMIT 20;
 ```
 
 </details>
+
+**Results**
 
 | Product | Category | Introduced at | Sold units | Revenue |
 |:---|:---|---:|---:|---:|
@@ -2035,9 +2219,27 @@ LIMIT 20;
 <span id="tab:tab18"></span>Table 5.20: Top 20 of products in 2025 (by
 revenue generated) newly introduced in 2025.
 
+Table <a href="#tab:tab18">5.20</a> lists up to 20 products introduced
+in 2025 that generated recorded sales, ordered by their line-item
+revenue for the year. Units sold and revenue describe their observed
+sales during 2025, but products became available at different points in
+the year, so their totals are not directly comparable as full-year
+performance. Newly introduced products with no recorded sales are not
+included. The company should judge launches in relation to time
+available for sale and early sell-through, provide targeted visibility
+for promising products, and avoid withdrawing a recent launch solely
+because it had fewer selling days than established items.
+
 ### 5.3.6 Which products have been discontinued?
 
 **SQL approach for Table <a href="#tab:tab19">5.21</a>**
+
+1.  Join sales and sale-item records to cleaned product metadata to
+    retrieve product names, categories, units, and line-item revenue.
+2.  Keep sales made in 2025 for products whose recorded
+    `discontinued_at` date falls in 2025.
+3.  Sum units sold and revenue by product, sort by revenue in descending
+    order, and return up to 20 products.
 
 <details>
 
@@ -2059,6 +2261,8 @@ LIMIT 20;
 ```
 
 </details>
+
+**Results**
 
 | Product | Category | Discontinued at | Sold units | Revenue |
 |:---|:---|---:|---:|---:|
@@ -2086,11 +2290,31 @@ LIMIT 20;
 <span id="tab:tab19"></span>Table 5.21: Top 20 of products in 2025 (by
 revenue generated) discontinued in 2025.
 
+Table <a href="#tab:tab19">5.21</a> lists up to 20 products discontinued
+in 2025 that also had recorded sales during 2025, ordered by total
+line-item revenue. These values describe sales across the calendar year;
+they are not necessarily sales made before each product’s
+discontinuation date, so they should not be treated as
+pre-discontinuation demand alone. The company can use the list to plan
+substitute products, communicate replacements to repeat buyers, and
+manage remaining inventory. Clearance, replacement, and
+customer-notification decisions should account for the timing of
+discontinuation, stock on hand, and profitability.
+
 ## 5.4 Pricing
 
 ### 5.4.1 Which products experienced major price changes?
 
 **SQL approach for Table <a href="#tab:tab20">5.22</a>**
+
+1.  Join cleaned product details to price-history records and exclude
+    products first available in 2025.
+2.  Use `LAG()` within each product’s price history to retrieve the
+    preceding price for every price change.
+3.  Keep price changes introduced in 2025 and calculate absolute and
+    relative differences from the preceding price.
+4.  Retain changes of at least +12% or at most -9%, and sort the results
+    by the signed price difference in descending order.
 
 <details>
 
@@ -2131,6 +2355,8 @@ ORDER BY price_change DESC;
 ```
 
 </details>
+
+**Results**
 
 | Product | Category | New price date | Old price | New price | Price change (abs.) | Price change (rel.) |
 |:---|:---|---:|---:|---:|---:|---:|
@@ -2288,7 +2514,31 @@ ORDER BY price_change DESC;
 <span id="tab:tab20"></span>Table 5.22: Products in 2025 with the
 strongest (positive and negative) relative price changes.
 
+The table identifies price revisions introduced in 2025 that crossed at
+least one predefined threshold: an increase of 12% or more, or a
+decrease of 9% or more. Because the thresholds are not symmetric, the
+table is a targeted screen rather than a complete list of all price
+changes, and changes between -9% and +12% are omitted. The company
+should review these larger changes against units sold, realised selling
+price, competitor positioning where available, and contribution margin.
+A price movement alone does not show whether demand or profitability
+improved, so broad price changes should not be based on this list in
+isolation.
+
 ### 5.4.2 Which products increased in price without losing much volume?
+
+**SQL approach for Table <a href="#tab:tab21">5.23</a>**
+
+1.  Join sales from 2024–2025 to sale items and product details, and
+    build effective price intervals from each product’s price history
+    using `LAG()` and `LEAD()`.
+2.  Select price changes effective in 2025 and assign sales timestamps
+    within a 56-day window centered on each change (28 days on either
+    side).
+3.  Aggregate units sold for records classified as before and after the
+    change, then calculate the changes in unit volume and price.
+4.  Retain cases with a price increase and no decrease in units sold,
+    returning up to 15 rows.
 
 <details>
 
@@ -2389,6 +2639,8 @@ LIMIT 15;
 
 </details>
 
+**Results**
+
 | Product ID | Product name | Units (before) | Units (after) | Unit change (abs.) | Unit change (rel.) | New price effective | Price old | Price new | Price change (abs.) | Price change (rel.) |
 |---:|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | Westwerk Classical Guitar Deluxe 951 Silver | 3 | 5 | +2 | +66.67% | 2025-05-01 00:00:00 | €105.98 | €110.01 | +€4.03 | +3.80% |
@@ -2410,7 +2662,29 @@ LIMIT 15;
 <span id="tab:tab21"></span>Table 5.23: Selected list of items with
 price increases but stable or increasing sales volumes.
 
+Each listed case passes the screening condition: the price difference is
+positive and the computed unit-volume difference is nonnegative. The
+comparison uses sales assigned to a 56-day window centered on a 2025
+price-change date and classified into before/after groups. These
+products are candidates for a pricing review because the observed
+increase was not accompanied by lower units in the selected window. The
+company should check contribution margin and a longer sales period
+before retaining or testing a higher price; seasonality, promotions,
+stock availability, and other factors can affect short-term volume. The
+query returns at most 15 matching rows.
+
 ### 5.4.3 Which products became cheaper but sold considerably more?
+
+**SQL approach for Table <a href="#tab:tab22">5.24</a>**
+
+1.  Join 2024–2025 sales to sale items and product details, and
+    reconstruct the effective price intervals from the price history.
+2.  For price changes effective in 2025, assign sales timestamps within
+    a 56-day window centered on each change and classify records as
+    before or after using the price-history dates.
+3.  Calculate absolute and relative changes in units sold and price,
+    then keep price decreases associated with an increase of at least
+    eight units sold.
 
 <details>
 
@@ -2510,6 +2784,8 @@ WHERE units_change_abs >= 8 AND price_change_abs < 0;
 
 </details>
 
+**Results**
+
 | Product ID | Product name | Units (before) | Units (after) | Unit change (abs.) | Unit change (rel.) | New price effective | Price old | Price new | Price change (abs.) | Price change (rel.) |
 |---:|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 257 | Bogen Drum Percussion Essential 735 White | 0 | 10 | +10 | NA | 2025-06-01 00:00:00 | €30.15 | €29.93 | -€0.22 | -0.73% |
@@ -2525,7 +2801,31 @@ WHERE units_change_abs >= 8 AND price_change_abs < 0;
 <span id="tab:tab22"></span>Table 5.24: Selected list of items with
 price drops and considerable volume increase.
 
+The table contains cases where the computed price difference is negative
+and the computed unit-volume increase is at least eight units. These are
+products for which the before/after comparison shows a price drop
+alongside higher volume. Because selection is based on an absolute unit
+increase, products with different starting sales volumes can qualify;
+compare both unit and percentage changes, and check whether the added
+volume generated enough contribution to offset the lower price. The
+association is not proof that the price reduction caused the increase,
+since seasonality, promotions, stock availability, and other factors may
+also influence sales.
+
 ### 5.4.4 Which brands/categories have the highest prices?
+
+**SQL approach for Tables <a href="#tab:tab23">5.25</a> and
+<a href="#tab:tab24">5.26</a>**
+
+1.  Join cleaned product metadata to product-price history and use
+    `LAG()` to retrieve the three most recent recorded prices and their
+    effective dates.
+2.  Treat a missing discontinuation date as 31 December 2025, calculate
+    the number of days each of the tracked prices applied during 2025,
+    and derive a time-weighted average price for each product.
+3.  Average these product-level prices by brand and return the ten
+    highest brand averages; separately average them by category and sort
+    the categories from highest to lowest.
 
 <details>
 
@@ -2644,6 +2944,8 @@ ORDER BY AVG(average_price) DESC;
 
 </details>
 
+**Results**
+
 | Brand        | Average product price |
 |:-------------|----------------------:|
 | Silverline   |             €2,281.66 |
@@ -2674,3 +2976,16 @@ average product prices in 2025.
 
 <span id="tab:tab24"></span>Table 5.26: Average product prices by
 product category in 2025.
+
+Tables <a href="#tab:tab23">5.25</a> and <a href="#tab:tab24">5.26</a>
+show average product prices by brand (the ten highest averages) and
+category. The calculation estimates each product’s average listed price
+using the time represented by its recorded prices in 2025, then averages
+across products; it is not weighted by units sold. The query includes
+products with no recorded discontinuation date and products discontinued
+in 2025, while excluding products discontinued before 2025. The company
+can use these rankings to inform product positioning and the balance
+between premium and accessible offerings, but should not assume that
+higher prices mean stronger demand or better profit. Unit volumes,
+realised prices, product-level margins, and the sales mix should inform
+assortment and pricing decisions.
